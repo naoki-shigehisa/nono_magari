@@ -304,7 +304,7 @@ export const night: ModeContent = {
     description: ["朝ごはん屋 野々の、夜の営業。日本酒と季節の肴を。"],
     nextOpen: "未定",
     nextOpenNote: {
-      before: "ご予約や営業のくわしいご案内は、",
+      before: "ご予約や営業日のご案内は、",
       link: "Instagram",
       after: " にて。",
     },
