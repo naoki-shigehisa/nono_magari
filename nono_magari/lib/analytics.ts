@@ -23,7 +23,7 @@ const DEBUG = process.env.NODE_ENV !== "production";
 
 /** form: 簡易フォーム（/catering/apply） / form_direct: 簡易フォームを直接開く / order_form: ご注文フォーム */
 export type ContactMethod = "form" | "instagram_dm" | "form_direct" | "order_form";
-export type CtaPosition = "hero" | "bottom" | "sticky" | "apply" | "order";
+export type CtaPosition = "hero" | "example" | "bottom" | "sticky" | "apply" | "order";
 
 type EventMap = {
   /** 申込み・相談を始めた（Meta: Contact / GA4: catering_contact_start） */
@@ -127,14 +127,14 @@ export function consumeSubmitted(): boolean {
   return true;
 }
 
-/** LP のフォームのボタン（「フォームで空き日を確認」）を押した場所。/catering/apply を開いたときの Contact に付ける */
+/** LP のフォームのボタン（「フォームでお見積り」）を押した場所。/catering/apply を開いたときの Contact に付ける */
 export function rememberFormPosition(position: CtaPosition) {
   writeSession(KEY.formPosition, position);
 }
 
 export function recallFormPosition(): CtaPosition | undefined {
   const value = readSession(KEY.formPosition);
-  return value === "hero" || value === "bottom" || value === "sticky" || value === "apply"
+  return value === "hero" || value === "example" || value === "bottom" || value === "sticky" || value === "apply"
     ? value
     : undefined;
 }

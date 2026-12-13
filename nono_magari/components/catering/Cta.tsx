@@ -5,12 +5,13 @@ import { rememberFormPosition, track, type ContactMethod, type CtaPosition } fro
 
 /** 押しやすい高さ（44px 以上）を確保した共通の形 */
 const BASE =
-  "inline-flex items-center justify-center gap-1.5 min-h-12 px-2 rounded-full text-sm tracking-[0.06em] whitespace-nowrap transition-opacity hover:opacity-85 active:opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current";
+  "inline-flex items-center justify-center gap-1.5 min-h-[3.25rem] px-2 min-[360px]:px-3 rounded-full tracking-[0.04em] min-[360px]:tracking-[0.08em] whitespace-nowrap [text-shadow:none] transition-opacity hover:opacity-85 active:opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current";
 
-/** 塗りのボタン（主） */
-const FILLED = "bg-[#fbf7ea] text-[#4a2c14] font-bold";
-/** 細線の角丸（CR のボタンと同じ形） */
-const OUTLINE = "border border-current";
+/** 塗りのボタン（主）。木目の上で浮いて見えるよう、下に影を落とす */
+const FILLED =
+  "bg-[#fbf7ea] text-[#4a2810] text-[clamp(0.8125rem,3.9vw,0.9375rem)] font-bold shadow-[0_8px_18px_-6px_rgba(38,14,2,0.6)]";
+/** 細線の角丸（CR のボタンと同じ形）。木目が透けすぎないよう、薄く色を敷く */
+const OUTLINE = "border border-current bg-[#3a1804]/20 text-[clamp(0.8125rem,3.7vw,0.875rem)]";
 
 /** 外部リンクへ移る前に、イベントの送信を待つ時間（ミリ秒） */
 const NAVIGATE_DELAY_MS = 150;
@@ -61,7 +62,7 @@ type CtaProps = {
   children?: ReactNode;
 };
 
-/** 「フォームで空き日を確認」。計測は /catering/apply を開いたときに行う */
+/** 「フォームでお見積り」。計測は /catering/apply を開いたときに行う */
 export function FormCta({ position, className = "", children }: CtaProps) {
   return (
     // タグが読み込み時にページ表示を送るので、ページ間はふつうのリンクで読み込み直す
@@ -75,7 +76,7 @@ export function FormCta({ position, className = "", children }: CtaProps) {
   );
 }
 
-/** 「DMで聞く」。Instagram の DM を直接開く */
+/** 「DMで相談」。Instagram の DM を直接開く */
 export function DmCta({ position, className = "", children }: CtaProps) {
   return (
     <a
@@ -127,14 +128,17 @@ export function OrderFormLink({ position, className = "" }: { position: CtaPosit
   );
 }
 
+/** ページの中に置いたボタンの組に付ける目印。固定ボタン（StickyCta）が、これを見て出し入れを決める */
+export const CTA_PAIR_ATTR = "data-cta-pair";
+
 /**
- * フォームと DM のボタンを横に並べる。主ボタンの文言が長いので幅は文言なりにし、
- * 入りきらない狭い画面では 2 段に折り返す。
+ * フォームと DM のボタンを横に並べる。主ボタンを広めにする。
+ * 幅 320px の画面でも 1 段に収まるよう、ボタンの文字と余白は画面の幅に合わせて少し詰まる。
  */
-export function CtaPair({ position, id }: { position: CtaPosition; id?: string }) {
+export function CtaPair({ position }: { position: CtaPosition }) {
   return (
-    <div id={id} className="flex flex-wrap gap-3">
-      <FormCta position={position} className="flex-[1.6_1_auto]" />
+    <div {...{ [CTA_PAIR_ATTR]: position }} className="flex flex-wrap gap-2 min-[360px]:gap-3">
+      <FormCta position={position} className="flex-[1.5_1_auto]" />
       <DmCta position={position} className="flex-[1_1_auto]" />
     </div>
   );
