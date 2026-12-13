@@ -1,31 +1,44 @@
 "use client";
 import { useEffect, useState } from "react";
-import { CtaPair } from "./Cta";
+import { CTA_PAIR_ATTR, CtaPair } from "./Cta";
 
-type Props = {
-  /** この id の要素（ファーストビューのボタン）が画面外にある間だけ表示する */
-  watchId: string;
-};
+/** この割合以上が画面に入っていれば「見えている」とみなす（端数のずれで 1 に届かないことがあるため） */
+const SEEN_RATIO = 0.98;
 
-/** スマホで画面下に固定するボタン。PC 幅では出さない */
-export function StickyCta({ watchId }: Props) {
+/**
+ * スマホで画面下に固定するボタン。PC 幅では出さない。
+ * ページの中のボタン（ファーストビュー・実例の最後・ページの最後）がどれも画面に入りきっていない間だけ出す。
+ * 小さい画面でも、フォームと DM のボタンがいつも 1 組だけ見えているようにするため。
+ */
+export function StickyCta() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const target = document.getElementById(watchId);
-    if (!target || typeof IntersectionObserver === "undefined") return;
-    // ボタンが少しでも欠けたら出す（小さい画面でも、フォームと DM のボタンが必ず見えるように）
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.intersectionRatio < 1), {
-      threshold: 1,
-    });
-    observer.observe(target);
+    if (typeof IntersectionObserver === "undefined") return;
+    const targets = Array.from(
+      document.querySelectorAll(`[${CTA_PAIR_ATTR}]:not([${CTA_PAIR_ATTR}="sticky"])`),
+    );
+    if (targets.length === 0) return;
+
+    const seen = new Set<Element>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.intersectionRatio >= SEEN_RATIO) seen.add(entry.target);
+          else seen.delete(entry.target);
+        }
+        setVisible(seen.size === 0);
+      },
+      { threshold: SEEN_RATIO },
+    );
+    for (const target of targets) observer.observe(target);
     return () => observer.disconnect();
-  }, [watchId]);
+  }, []);
 
   return (
     <div
       inert={!visible}
-      className={`sm:hidden fixed inset-x-0 bottom-0 z-20 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-[#6f4626]/95 text-[#fbf7ea] shadow-[0_-1px_0_rgba(255,255,255,0.12)] transition-transform duration-200 ${
+      className={`sm:hidden fixed inset-x-0 bottom-0 z-20 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-[#5c3113]/95 text-[#fbf7ea] shadow-[0_-10px_24px_-12px_rgba(38,14,2,0.7)] backdrop-blur-sm transition-transform duration-200 ${
         visible ? "translate-y-0" : "translate-y-full"
       }`}
     >

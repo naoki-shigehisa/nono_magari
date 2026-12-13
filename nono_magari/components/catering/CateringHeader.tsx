@@ -9,7 +9,7 @@ import { site } from "@/content";
  */
 export function CateringHeader() {
   return (
-    <header className="flex justify-center pt-2">
+    <header className="flex justify-center pt-1.5">
       <Link
         href="/"
         aria-label={`${site.name} トップページへ`}

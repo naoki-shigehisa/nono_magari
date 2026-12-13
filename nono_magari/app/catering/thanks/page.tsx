@@ -4,6 +4,7 @@ import { CateringHeader } from "@/components/catering/CateringHeader";
 import { PageTracker } from "@/components/catering/PageTracker";
 import { site } from "@/content";
 import { catering } from "@/content/catering";
+import css from "@/components/catering/catering.module.css";
 
 const title = `${catering.thanks.title.join("")} | ${site.name}`;
 
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 export default function Page() {
   const { thanks } = catering;
   return (
-    <main className="flex min-h-dvh flex-col">
+    <main className={`${css.sunlit} flex min-h-dvh flex-col`}>
       <PageTracker page="thanks" />
       <CateringHeader />
       <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col items-center justify-center px-6 pb-24 text-center">

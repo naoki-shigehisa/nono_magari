@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, type CSSProperties } from "react";
 import Image from "next/image";
 import { site } from "@/content";
 import { catering } from "@/content/catering";
@@ -6,12 +6,12 @@ import { Footer } from "@/components/Footer";
 import { CateringHeader } from "./CateringHeader";
 import { CtaNotes, CtaPair, OrderFormLink } from "./Cta";
 import { StickyCta } from "./StickyCta";
+import css from "./catering.module.css";
 
 /** 1 カラムの幅。スマホ基準で、PC では中央に寄せる */
 const COLUMN = "mx-auto w-full max-w-[520px] px-6";
-/** 見出し。サイト共通の h2 / h3 の指定（ゴシック）を、このページの明朝体で上書きする */
-const HEADING = "[font-family:inherit] font-normal text-center text-xl tracking-[0.3em]";
-const HERO_CTA_ID = "catering-hero-cta";
+/** 本文の写真の表示幅（COLUMN の内側いっぱい） */
+const PHOTO_SIZES = "(min-width: 520px) 472px, calc(100vw - 48px)";
 
 function Lines({ lines }: { lines: readonly string[] }) {
   return (
@@ -26,32 +26,54 @@ function Lines({ lines }: { lines: readonly string[] }) {
   );
 }
 
-/** ファーストビュー。広告のクリエイティブ（CR）と同じ順番・同じ文言 */
+/** 文の途中で折り返さないよう、かたまりごとに改行できる場所を決めて並べる */
+function Chunks({ chunks }: { chunks: readonly string[] }) {
+  return (
+    <>
+      {chunks.map((chunk) => (
+        <span key={chunk} className="inline-block">
+          {chunk}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/**
+ * ファーストビュー。広告のクリエイティブ（CR）と同じ順番・同じ文言で、
+ * 見た目も CR に合わせて、木の天板に弁当を置いている。木目を使うのはここだけ。
+ */
 function Hero() {
   const { hero, heroImage } = catering;
   return (
-    <section className="bg-gradient-to-b from-[#8a5c3c] via-[#84573a] to-[#7a4f33] pb-10">
+    <section className={`${css.sunlit} pb-10`}>
       <CateringHeader />
       <div className={`${COLUMN} text-center`}>
-        <h1 className="mt-2 text-[1.625rem] min-[400px]:text-[1.75rem] font-bold leading-[1.45] tracking-[0.2em] [text-indent:0.2em]">
+        {/* 1 行目（9 文字）が狭い画面でも折り返さないよう、文字の大きさを画面の幅に合わせる */}
+        <h1 className="mt-1 text-[clamp(1.375rem,7.2vw,1.75rem)] font-bold leading-[1.45] tracking-[0.2em] [text-indent:0.2em]">
           <Lines lines={hero.heading} />
         </h1>
         <p className="mt-2 text-[0.8125rem] leading-[1.8] tracking-[0.16em] [text-indent:0.16em]">
           <Lines lines={hero.lead} />
         </p>
+      </div>
 
+      {/* 弁当は文字の列より少し広く、画面の端近くまで大きく見せる */}
+      <div className="mx-auto mt-4 w-full max-w-[540px] px-3">
         <Image
           src={heroImage.src}
           alt={heroImage.alt}
           width={heroImage.width}
           height={heroImage.height}
-          sizes="(min-width: 520px) 472px, calc(100vw - 48px)"
+          sizes="(min-width: 540px) 516px, calc(100vw - 24px)"
           preload
-          className="mt-4 w-full h-auto rounded-md shadow-[0_10px_30px_rgba(40,20,5,0.35)]"
+          className={`${css.bento} w-full h-auto`}
         />
+      </div>
 
-        <p className="mt-4 text-sm tracking-[0.2em] [text-indent:0.2em]">{hero.price.until}</p>
-        <p className="flex items-baseline justify-center gap-3 whitespace-nowrap">
+      <div className={`${COLUMN} mt-5 text-center`}>
+        <p className="text-sm tracking-[0.2em] [text-indent:0.2em]">{hero.price.until}</p>
+        <p className="mt-0.5 flex items-baseline justify-center gap-3 whitespace-nowrap">
           <span className="text-base tracking-[0.12em]">
             {hero.price.regularLabel}
             {hero.price.regular}
@@ -59,14 +81,14 @@ function Hero() {
           </span>
           <span aria-hidden="true">→</span>
           <span>
-            <strong className="text-[2.5rem] leading-none font-bold tracking-[0.08em]">
+            <strong className="text-[clamp(2.25rem,11.3vw,2.75rem)] leading-none font-bold tracking-[0.08em]">
               {hero.price.campaign}
             </strong>
             <span className="text-lg">{hero.price.unit}</span>
           </span>
         </p>
 
-        <ul className="mt-3 grid grid-cols-[1fr_0.8fr_1.15fr] divide-x divide-[#fbf7ea]/60">
+        <ul className="mt-3 grid grid-cols-[1fr_0.8fr_1.15fr] divide-x divide-[#fbf7ea]/55">
           {hero.facts.map((fact, i) => (
             <li key={i} className="flex flex-col justify-center gap-0.5 px-1">
               {fact.lines.map((line) => (
@@ -86,9 +108,104 @@ function Hero() {
         </ul>
 
         <div className="mt-5">
-          <CtaPair position="hero" id={HERO_CTA_ID} />
-          <CtaNotes className="mt-3" />
+          <CtaPair position="hero" />
+          <CtaNotes className="mt-4" />
         </div>
+      </div>
+    </section>
+  );
+}
+
+/** 実例の写真。紙の面からわずかに浮いて見えるよう、下へ薄く影を落とす */
+const PRINT_SHADOW = "shadow-[0_18px_32px_-18px_rgba(61,42,26,0.55)]";
+/** 細い線の色（本文の文字色を薄くしたもの） */
+const HAIRLINE = "bg-[#3d2a1a]/25";
+
+/**
+ * お届けの実例。
+ * 売り込みの見せ方（大きな数字・太字の呼びかけ）はせず、写真を左右にずらして置き、
+ * 見出し・写真に添える文・お品書きを縦書きにして、静かに見せる。
+ */
+function Example() {
+  const { example } = catering;
+  const { main, sub } = example.photos;
+  const { menu, cta } = example;
+  return (
+    // 写真を画面の端まで寄せるので、左右の余白は中の要素ごとに付ける
+    <section className="mx-auto w-full max-w-[520px] pt-16 pb-16">
+      {/* 1 枚目は左端から。右の余白に見出しを縦書きで置く */}
+      <div className="grid grid-cols-[1fr_22%] items-start">
+        <div className="order-2 flex flex-col items-center gap-5 pt-1">
+          <h2 className={css.verticalHeading}>{example.title}</h2>
+          <span aria-hidden="true" className={`h-14 w-px ${HAIRLINE}`} />
+        </div>
+        <Image
+          src={main.src}
+          alt={main.alt}
+          width={main.width}
+          height={main.height}
+          sizes="(min-width: 520px) 406px, 78vw"
+          loading="lazy"
+          className={`order-1 w-full h-auto rounded-r-[2px] ${PRINT_SHADOW}`}
+        />
+      </div>
+
+      <div className="mt-10 px-6">
+        <p className="text-[1.1875rem] leading-[2] tracking-[0.14em]">
+          <Lines lines={example.lead} />
+        </p>
+        <p className="mt-2 text-[0.8125rem] leading-[2] tracking-[0.12em] opacity-80">
+          <Lines lines={example.text} />
+        </p>
+      </div>
+
+      {/* 2 枚目は右端まで。左の余白に、添える文を縦書きで置く */}
+      <figure className="mt-14 grid grid-cols-[28%_1fr] items-end">
+        <figcaption
+          className={`${css.vertical} justify-self-center text-[clamp(0.6875rem,3.3vw,0.8125rem)] leading-[2.1] tracking-[0.18em]`}
+        >
+          <Lines lines={sub.caption} />
+        </figcaption>
+        <Image
+          src={sub.src}
+          alt={sub.alt}
+          width={sub.width}
+          height={sub.height}
+          sizes="(min-width: 520px) 374px, 72vw"
+          loading="lazy"
+          className={`w-full h-auto rounded-l-[2px] ${PRINT_SHADOW}`}
+        />
+      </figure>
+
+      <div className="mt-16 px-6">
+        <h3 className={`${css.label} flex items-center gap-4`}>
+          {menu.title}
+          <span aria-hidden="true" className={`h-px flex-1 ${HAIRLINE}`} />
+        </h3>
+        {/* 文字の列より少し広げて、品数が多くても文字を大きく保つ */}
+        <div className={`${css.menuFrame} -mx-2 mt-7`}>
+          <ul className={css.menu} style={{ "--menu-lines": menu.items.length } as CSSProperties}>
+            {menu.items.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <p className="mt-7 border-t border-[#3d2a1a]/25 pt-4 text-right text-xs tracking-[0.1em] opacity-75">
+          <Chunks chunks={menu.note} />
+        </p>
+      </div>
+
+      {/* 写真を見た流れで、そのまま聞けるようにする。ここも呼びかけは控えめに */}
+      <div className="mt-16 px-6 text-center">
+        <p className="text-[0.9375rem] leading-[2] tracking-[0.12em] [text-indent:0.12em]">
+          <Lines lines={cta.lines} />
+        </p>
+        <div className="mt-6">
+          <CtaPair position="example" tone="paper" />
+        </div>
+        <p className="mt-4 text-[0.6875rem] leading-[1.7] tracking-[0.04em]">
+          <Chunks chunks={cta.note} />
+        </p>
       </div>
     </section>
   );
@@ -97,14 +214,13 @@ function Hero() {
 function About() {
   const { about } = catering;
   return (
-    <section className={`${COLUMN} py-16`}>
-      <h2 className={HEADING}>{about.title}</h2>
+    <section className={`${COLUMN} py-16 border-t border-[#3d2a1a]/10`}>
+      <h2 className={css.heading}>{about.title}</h2>
       <p className="mt-8 text-[0.9375rem] leading-[2.1] tracking-[0.08em] text-center">
         <Lines lines={about.lines} />
       </p>
-      <p className="mt-6 text-[0.8125rem] leading-[2] tracking-[0.04em] opacity-80">{about.example}</p>
 
-      <h3 className={`${HEADING} mt-12 text-base`}>{about.rice.title}</h3>
+      <h3 className={`${css.subheading} mt-12`}>{about.rice.title}</h3>
       <ul className="mt-5 text-[0.9375rem] leading-[2.1] tracking-[0.08em] text-center">
         <li>{about.rice.base}</li>
         {about.rice.options.map((option) => (
@@ -123,7 +239,7 @@ function Order() {
   const policy = order.cancelPolicy;
   return (
     <section className={`${COLUMN} py-16 border-t border-[#3d2a1a]/10`}>
-      <h2 className={HEADING}>{order.title}</h2>
+      <h2 className={css.heading}>{order.title}</h2>
       <dl className="mt-8 text-[0.9375rem] leading-[1.9] tracking-[0.06em]">
         {order.rows.map((row) => (
           <div key={row.label} className="grid grid-cols-[6.5em_1fr] gap-3 py-4 border-b border-[#3d2a1a]/10">
@@ -135,7 +251,7 @@ function Order() {
         ))}
       </dl>
 
-      <h3 className={`${HEADING} mt-12 text-base`}>{order.notes.title}</h3>
+      <h3 className={`${css.subheading} mt-12`}>{order.notes.title}</h3>
       <ul className="mt-5 space-y-2 text-[0.8125rem] leading-[1.9] tracking-[0.04em]">
         {order.notes.items.map((item) => (
           <li key={item} className="grid grid-cols-[1em_1fr]">
@@ -181,7 +297,7 @@ function Flow() {
   const { flow } = catering;
   return (
     <section className={`${COLUMN} py-16 border-t border-[#3d2a1a]/10`}>
-      <h2 className={HEADING}>{flow.title}</h2>
+      <h2 className={css.heading}>{flow.title}</h2>
       <ol className="mt-8 space-y-6">
         {flow.steps.map((step, i) => (
           <li key={step.title} className="grid grid-cols-[2.5rem_1fr] items-baseline">
@@ -207,15 +323,15 @@ function Nono() {
   const { nono } = catering;
   return (
     <section className={`${COLUMN} py-16 border-t border-[#3d2a1a]/10 text-center`}>
-      <h2 className={HEADING}>{nono.title}</h2>
+      <h2 className={css.heading}>{nono.title}</h2>
       <Image
         src={nono.image.src}
         alt={nono.image.alt}
         width={nono.image.width}
         height={nono.image.height}
-        sizes="(min-width: 520px) 472px, calc(100vw - 48px)"
+        sizes={PHOTO_SIZES}
         loading="lazy"
-        className="mt-8 w-full aspect-[4/3] object-cover rounded-md"
+        className="mt-8 w-full aspect-[4/3] object-cover rounded-[3px]"
       />
       <p className="mt-8 text-[0.9375rem] leading-[2.1] tracking-[0.08em]">
         <Lines lines={nono.lines} />
@@ -234,6 +350,9 @@ function Nono() {
   );
 }
 
+/** 生成りの面（本文） */
+const PAPER = "bg-[#f6f1e6] text-[#3d2a1a]";
+
 /** 弁当ケータリングの LP 本体（/catering） */
 export function CateringLp() {
   const { hero } = catering;
@@ -242,32 +361,32 @@ export function CateringLp() {
       <main>
         <Hero />
 
-        <div className="bg-[#f6f1e6] text-[#3d2a1a]">
+        {/* 木目はファーストビューだけ。ここから下は生成りの面で続ける */}
+        <div className={PAPER}>
+          <Example />
           <About />
           <Order />
           <Flow />
           <Nono />
-        </div>
 
-        <section className="bg-gradient-to-b from-[#84573a] to-[#7a4f33] py-14">
-          <div className={`${COLUMN} text-center`}>
-            <p className="text-xl font-bold leading-[1.7] tracking-[0.2em] [text-indent:0.2em]">
+          <section className={`${COLUMN} py-16 border-t border-[#3d2a1a]/10 text-center`}>
+            <p className="text-xl leading-[1.8] tracking-[0.2em] [text-indent:0.2em]">
               <Lines lines={hero.heading} />
             </p>
             <div className="mt-8">
-              <CtaPair position="bottom" />
-              <CtaNotes className="mt-3" />
+              <CtaPair position="bottom" tone="paper" />
+              <CtaNotes className="mt-4" />
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
       </main>
 
       {/* 固定ボタンに隠れないよう、スマホでは下に余白を足す */}
-      <div className="bg-[#f6f1e6] text-[#3d2a1a] pb-20 sm:pb-0">
+      <div className={`${PAPER} pb-20 sm:pb-0`}>
         <Footer showWorksLink={false} />
       </div>
 
-      <StickyCta watchId={HERO_CTA_ID} />
+      <StickyCta />
     </>
   );
 }

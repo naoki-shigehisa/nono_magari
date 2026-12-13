@@ -1,0 +1,104 @@
+/*
+ * 弁当ケータリングの LP（/catering 以下）だけで使う見た目。
+ * Tailwind のクラスでは書きにくいもの（重ねた背景・切り抜き写真の影・縦書き）をここに置く。
+ */
+
+/*
+ * 木の天板。public/catering/wood.webp（継ぎ目が出ないように加工した 1280×896 のタイル）を繰り返す。
+ * 半分の大きさ（640×448）で敷いて、高精細な画面でも木目がぼやけないようにしている。
+ * 白い文字が読みやすいよう、木目の上に焦げ茶をうすく重ねて全体を少し落としている。
+ */
+.wood {
+  /* 画像が届くまでの色（重ねた後の木目の平均色） */
+  background-color: #8a481c;
+  background-image:
+    linear-gradient(rgb(64 28 6 / 0.16), rgb(64 28 6 / 0.16)),
+    url("/catering/wood.webp");
+  background-size:
+    auto,
+    640px 448px;
+  background-repeat: repeat;
+}
+
+/*
+ * 日の当たった天板（ファーストビューと送信完了ページ）。木目（.wood）の上に、広告と同じ向きの
+ * 光と陰を重ねる。右上から光が差し、左下が陰になる。弁当の影（.bento）も同じ向きに落としている。
+ */
+.sunlit {
+  background-image:
+    radial-gradient(ellipse 95% 46% at 92% 0%, rgb(255 226 178 / 0.3), transparent 72%),
+    radial-gradient(ellipse 120% 55% at 0% 100%, rgb(48 20 4 / 0.5), transparent 72%);
+  /* 木目の上でも文字の輪郭がぼやけないように、ごく薄い影を敷く */
+  text-shadow: 0 1px 2px rgb(52 22 4 / 0.35);
+}
+
+/* 切り抜いた弁当の影。1 つ目が箱のきわの濃い影、2 つ目が左下へ落ちるやわらかい影 */
+.bento {
+  filter: drop-shadow(-2px 4px 3px rgb(38 14 2 / 0.5)) drop-shadow(-12px 20px 22px rgb(38 14 2 / 0.42));
+}
+
+/*
+ * 見出し。サイト共通の h2 / h3 の指定（ゴシック・字間 0）は globals.css にレイヤーなしで
+ * 書かれていて Tailwind のクラスでは上書きできないので、ここで明朝体と字間を指定する。
+ */
+.heading {
+  font-family: inherit;
+  font-weight: 400;
+  font-size: 1.25rem;
+  line-height: 1.6;
+  letter-spacing: 0.3em;
+  /* 最後の文字の後ろにも字間が付くぶん、左へずれるのを戻す */
+  text-indent: 0.3em;
+  text-align: center;
+}
+
+.subheading {
+  composes: heading;
+  font-size: 1rem;
+}
+
+/* 小さな見出し（実例の「この日のお品書き」）。横に細い線を引いて使う */
+.label {
+  font-family: inherit;
+  font-weight: 400;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  letter-spacing: 0.3em;
+}
+
+/* 縦書き（実例の見出しと、写真に添える文） */
+.vertical {
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+}
+
+/* 実例の見出し（縦書き）。サイト共通の h2 の指定を明朝体で上書きする（.heading と同じ理由） */
+.verticalHeading {
+  composes: vertical;
+  font-family: inherit;
+  font-weight: 400;
+  font-size: 1.125rem;
+  line-height: 1;
+  letter-spacing: 0.5em;
+}
+
+/*
+ * お品書き（縦書き）。お弁当に掛ける紙と同じ、右から左へ 1 品 1 行で並べる。
+ * 品数（--menu-lines。コンポーネントから渡す）が増えても幅に収まるように、
+ * 文字の大きさを「枠の幅 ÷ 行数」から決めている。上限は本文と同じ 15px。
+ */
+.menuFrame {
+  container-type: inline-size;
+  display: flex;
+  justify-content: center;
+}
+
+.menu {
+  composes: vertical;
+  --menu-line-height: 1.7;
+  /* cqw（枠の幅）が使えないブラウザ向けに、画面の幅から決める。使えるブラウザは次の行が有効になる */
+  font-size: min(0.9375rem, (100vw - 3rem) / (var(--menu-lines) * var(--menu-line-height)));
+  font-size: min(0.9375rem, 100cqw / (var(--menu-lines) * var(--menu-line-height)));
+  line-height: var(--menu-line-height);
+  letter-spacing: 0.12em;
+}

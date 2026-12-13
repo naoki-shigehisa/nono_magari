@@ -5,7 +5,7 @@ import { site } from "@/content";
 import { catering } from "@/content/catering";
 
 const { title, description } = catering.meta;
-const image = catering.heroImage;
+const image = catering.ogImage;
 
 export const metadata: Metadata = {
   title,
