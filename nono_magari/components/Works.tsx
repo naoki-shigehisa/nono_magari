@@ -1,76 +1,95 @@
 import Image from "next/image";
 import Link from "next/link";
 import { site, works, type Work } from "@/content";
-import { CONTENT_WIDTH, SECTION_X, theme } from "@/lib/theme";
+import { CONTENT_WIDTH, SECTION_X } from "@/lib/layout";
 import { Footer } from "./Footer";
 import { InstagramCta } from "./InstagramCta";
+import { MenuHeading, splitNote } from "./MenuList";
 
-// 実績ページは朝（Morning）の配色で固定する
-const t = theme.morning;
-
-/** 実績ページ本体。中身は content/works.ts から引く */
+/** 実績ページ本体（朝の配色）。中身は content/works.ts から引く */
 export function Works() {
   return (
-    <div className={`font-sans ${t.page}`}>
+    <div className="bg-paper text-body [line-break:strict]">
       {/* トップのヒーローを低くしたもの。ロゴからトップへ戻れる */}
-      <header className={`relative w-full h-[32vh] sm:h-[40vh] ${t.hero}`}>
-        <Link href="/" aria-label={`${site.name} トップへ`} className="absolute inset-0 hover:opacity-70 transition-opacity">
-          <Image src="/nono_logo.png" alt={`${site.name} ロゴ`} fill priority className="object-contain" />
+      <header className="relative h-[32vh] w-full sm:h-[40vh]">
+        <Link
+          href="/"
+          aria-label={`${site.name} トップへ`}
+          className="absolute inset-0 transition-opacity duration-300 hover:opacity-70"
+        >
+          <Image src="/nono_logo.png" alt={`${site.name} ロゴ`} fill preload className="object-contain" />
         </Link>
       </header>
 
-      <section className={`${SECTION_X} py-16 sm:py-24`}>
+      <main className={`${SECTION_X} pt-12 pb-24 md:pt-20 md:pb-36`}>
         <div className={`${CONTENT_WIDTH} mx-auto`}>
-          <h1 className={`text-2xl sm:text-3xl text-center tracking-tight font-medium ${t.heading}`}>Works</h1>
-          <p className={`mt-3 text-center text-xs sm:text-sm leading-relaxed ${t.muted}`}>
-            お店の外で、野々の味をお届けした記録です。
-            <br />
-            イベント出店やケータリングのご相談は Instagram の DM からどうぞ。
-          </p>
+          <div className="md:grid md:grid-cols-12 md:items-end md:gap-x-10">
+            <h1 className="font-mincho text-[2rem] leading-none tracking-[0.06em] text-ink md:col-span-5 md:text-[2.75rem]">
+              Works
+            </h1>
+            <p className="mt-6 text-[13px] leading-[2.1] tracking-[0.04em] wrap-anywhere break-keep md:col-span-7 md:mt-0">
+              お店の外で、野々の味をお届けした記録です。
+              <br />
+              イベント出店やケータリングのご相談は Instagram の DM からどうぞ。
+            </p>
+          </div>
 
-          <div className="mt-10 space-y-10">
+          <div className="mt-14 md:mt-20">
             {works.map((work) => (
-              <WorkCard key={`${work.date}-${work.title}`} work={work} />
+              <WorkEntry key={`${work.date}-${work.title}`} work={work} />
             ))}
           </div>
 
-          <p className="mt-12 text-center text-sm">
+          <p className="mt-20 border-t border-line pt-8 md:mt-28">
             <Link
               href="/"
-              className="underline underline-offset-4 decoration-current/40 hover:opacity-80"
+              className="font-mincho text-sm tracking-[0.1em] text-ink transition-opacity duration-300 hover:opacity-60"
             >
               ← トップへ戻る
             </Link>
           </p>
         </div>
-      </section>
+      </main>
 
-      <InstagramCta mode="morning" />
+      <div className="bg-tint">
+        <InstagramCta />
+      </div>
       <Footer showWorksLink={false} />
     </div>
   );
 }
 
-function WorkCard({ work }: { work: Work }) {
+/** 実績 1 件。写真（1 枚目）を左に大きく、右に概要・数字・メニューを並べ、2 枚目以降は下に全幅で置く */
+function WorkEntry({ work }: { work: Work }) {
   const [main, ...rest] = work.images;
   return (
-    <article className={`rounded-xl overflow-hidden ${t.card}`}>
-      <div className={`grid grid-cols-1 ${main ? "md:grid-cols-[2fr_3fr]" : ""}`}>
+    <article className="border-t border-line pt-6 pb-16 last:pb-0 md:pb-28">
+      <p className="flex items-baseline gap-5 text-[11px] tracking-[0.25em] text-muted">
+        <span className="font-mincho text-sm tracking-[0.1em] text-ink">{work.date}</span>
+        {work.label && <span>{work.label}</span>}
+      </p>
+
+      <div className={`mt-8 md:mt-12 ${main ? "md:grid md:grid-cols-12 md:gap-x-10" : ""}`}>
         {main && (
-          <div className="relative w-full aspect-[3/4] md:aspect-auto md:min-h-full">
-            <Image src={main.src} alt={main.alt} fill sizes="(min-width: 768px) 400px, 100vw" className="object-cover" />
-          </div>
+          <figure className="mb-10 md:col-span-5 md:mb-0">
+            <Image
+              src={main.src}
+              alt={main.alt}
+              width={main.width}
+              height={main.height}
+              sizes="(min-width: 1120px) 440px, (min-width: 768px) 40vw, 100vw"
+              className="h-auto w-full"
+            />
+          </figure>
         )}
-        <div className="px-5 sm:px-6 py-5">
-          <div className={`mb-3 pb-3 border-b ${t.divider} flex items-baseline justify-between gap-4 text-[11px] uppercase tracking-[0.25em] ${t.subtle}`}>
-            <span className="font-mono tabular-nums tracking-widest">{work.date}</span>
-            {work.label && <span>{work.label}</span>}
-          </div>
 
-          <h2 className={`text-xl sm:text-2xl ${t.heading}`}>{work.title}</h2>
-          <div className={`mt-1 text-xs sm:text-sm ${t.muted}`}>{work.place}</div>
+        <div className="md:col-span-7 md:pl-4">
+          <h2 className="font-mincho text-[1.625rem] leading-[1.5] font-medium tracking-[0.1em] text-ink md:text-[2rem]">
+            {work.title}
+          </h2>
+          <p className="mt-2 text-xs tracking-[0.14em] text-muted">{work.place}</p>
 
-          <p className={`mt-4 text-sm sm:text-[15px] leading-relaxed ${t.body}`}>
+          <p className="mt-8 font-mincho text-[0.9375rem] leading-[2.1] tracking-[0.06em] wrap-anywhere break-keep">
             {work.description.map((line, i) => (
               <span key={i} className="block">
                 {line}
@@ -79,46 +98,55 @@ function WorkCard({ work }: { work: Work }) {
           </p>
 
           {work.stats && (
-            <dl className="mt-5 flex flex-wrap gap-x-10 gap-y-3">
+            <dl className="mt-10 flex divide-x divide-line border-y border-line">
               {work.stats.map((s) => (
-                <div key={s.label}>
-                  <dt className={`text-[11px] tracking-widest ${t.subtle}`}>{s.label}</dt>
-                  <dd className={`mt-0.5 text-lg sm:text-xl ${t.heading}`}>{s.value}</dd>
+                <div key={s.label} className="flex-1 py-6 pl-6 first:pl-0">
+                  <dt className="text-[11px] tracking-[0.2em] text-muted">{s.label}</dt>
+                  <dd className="mt-2 font-mincho text-[1.75rem] leading-none tracking-[0.06em] text-ink md:text-[2rem]">
+                    {s.value}
+                  </dd>
                 </div>
               ))}
             </dl>
           )}
 
           {work.menu && (
-            <div className="mt-6">
-              <div className={`mb-2 text-[11px] uppercase tracking-[0.25em] ${t.muted}`}>Menu</div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
-                {work.menu.map((group, i) => (
-                  <div key={group.title ?? i}>
-                    {group.title && (
-                      <div className={`text-[11px] tracking-widest ${t.subtle}`}>{group.title}</div>
-                    )}
-                    <ul className={`mt-0.5 list-none pl-0 text-[14px] sm:text-[15px] leading-6 space-y-1 ${t.body}`}>
-                      {group.items.map((item) => (
-                        <li key={item.name} className="flex justify-between gap-3">
-                          <span>{item.name}</span>
-                          {item.price && <span className="shrink-0 tabular-nums">{item.price}</span>}
+            <div className="mt-12 grid grid-cols-1 gap-x-10 gap-y-10 lg:grid-cols-2">
+              {work.menu.map((group, i) => (
+                <div key={group.title ?? i}>
+                  {group.title && <MenuHeading>{group.title}</MenuHeading>}
+                  <ul className="mt-4 list-none space-y-2.5 pl-0 font-mincho text-[0.9375rem] leading-[1.7] tracking-[0.04em]">
+                    {group.items.map((item) => {
+                      // 銘柄などの（…）は、値段の行の下に小さく添える
+                      const [name, note] = splitNote(item.name);
+                      return (
+                        <li key={item.name}>
+                          <div className="flex items-baseline gap-3">
+                            <span>{name}</span>
+                            {/* 品名と値段をつなぐ点線 */}
+                            <span
+                              aria-hidden="true"
+                              className="min-w-4 flex-1 -translate-y-1 border-b border-dotted border-line"
+                            />
+                            {item.price && <span className="shrink-0 text-ink tabular-nums">{item.price}</span>}
+                          </div>
+                          {note && <p className="mt-0.5 text-[0.8125rem] text-muted">{note}</p>}
                         </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
             </div>
           )}
 
           {work.link && (
-            <p className="mt-6 text-xs sm:text-sm">
+            <p className="mt-10 text-[13px] tracking-[0.04em]">
               <a
                 href={work.link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline underline-offset-4 decoration-current/40 hover:opacity-80"
+                className="border-b border-line pb-0.5 text-ink transition-colors duration-300 hover:border-ink"
               >
                 {work.link.label}
               </a>
@@ -128,9 +156,17 @@ function WorkCard({ work }: { work: Work }) {
       </div>
 
       {rest.map((img) => (
-        <div key={img.src} className={`border-t ${t.divider}`}>
-          <Image src={img.src} alt={img.alt} width={img.width} height={img.height} sizes="(min-width: 1024px) 1024px, 100vw" className="w-full h-auto" />
-        </div>
+        // スマホでは左右の余白をなくして、少しでも大きく見せる
+        <figure key={img.src} className="-mx-6 mt-14 sm:mx-0 md:mt-24">
+          <Image
+            src={img.src}
+            alt={img.alt}
+            width={img.width}
+            height={img.height}
+            sizes="(min-width: 1120px) 1040px, 100vw"
+            className="h-auto w-full"
+          />
+        </figure>
       ))}
     </article>
   );

@@ -1,36 +1,163 @@
 @import "tailwindcss";
 
+/*
+ * 色。朝（Morning）が既定で、夜（Night）は <html data-mode="night"> のときに差し替わる
+ * （components/Home.tsx が切替に合わせて属性を付け外しする）。
+ * 色として登録しておくと、切り替えたときに紙も文字も線も一緒にゆっくり移り変わる。
+ */
+@property --paper {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f6f3ed;
+}
+@property --ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1f1c18;
+}
+@property --body {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #3f3b35;
+}
+@property --muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #6f6a60;
+}
+@property --line {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(31 28 24 / 0.16);
+}
+
 :root {
-  --background: #f6f6f6; /* slightly gray background */
-  --foreground: #1a1a1a;
+  /* 朝: 白い紙に、やわらかい墨 */
+  --paper: #ffffff; /* ページの地 */
+  --tint: #f6f3ed; /* 店舗情報から下に敷く生成り */
+  --ink: #1f1c18; /* 見出し */
+  --body: #3f3b35; /* 本文 */
+  --muted: #6f6a60; /* 補足・小さなラベル */
+  --line: rgb(31 28 24 / 0.16); /* 罫線 */
+  --logo-filter: none;
+  transition:
+    --paper 0.7s ease,
+    --tint 0.7s ease,
+    --ink 0.7s ease,
+    --body 0.7s ease,
+    --muted 0.7s ease,
+    --line 0.7s ease;
+}
+
+:root[data-mode="night"] {
+  /* 夜: 灯りを落とした店の、あたたかい墨色 */
+  --paper: #262422;
+  --tint: #2f2c29;
+  --ink: #f2ede3;
+  --body: #d3cdc2;
+  --muted: #a39d92;
+  --line: rgb(242 237 227 / 0.18);
+  /* ロゴ（黒い文字の画像）を白く反転する */
+  --logo-filter: invert(1) brightness(1.08);
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-serif: var(--font-serif);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #f6f6f6; /* keep same light gray in dark mode */
-    --foreground: #1a1a1a;
-  }
+  --color-paper: var(--paper);
+  --color-tint: var(--tint);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  /* ゴシック: 補足・ラベル・店舗情報など、小さな文字 */
+  --font-sans: var(--font-noto-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* 明朝: ロゴと同じ声で話すところ（見出し・コンセプト・おしながき） */
+  --font-mincho: var(--font-shippori), "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--paper);
+  color: var(--body);
+  font-family: var(--font-noto-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
   font-feature-settings: "palt" 1; /* proportional alternate for JP */
 }
 
-/* 見出しは本文と同フォント。ウェイトと行間のみで差をつける */
-h2, h3 {
-  font-family: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
-  letter-spacing: 0;
-  font-weight: 500;
-  line-height: 1.35;
+@layer components {
+  /* 縦書き。ロゴと同じ向きで、コンセプトの見出しと本文を組む */
+  .tategaki {
+    writing-mode: vertical-rl;
+    /* 横組み用の詰め（palt）は縦では字間がばらつくので外す */
+    font-feature-settings: normal;
+  }
+
+  /* 縦書きの本文。1 行 = 1 列で、折り返さずに行ごとの長さの違いをそのまま見せる */
+  .tategaki-lines > span {
+    display: block;
+    white-space: nowrap;
+  }
+
+  /* ロゴ画像。夜は白く反転する */
+  .logo {
+    filter: var(--logo-filter);
+    transition: filter 0.7s ease;
+  }
+
+  /*
+   * 横に流す日付の列（スマホの過去メニュー）。スクロールバーは見せず、
+   * 右端を薄く消して「まだ先がある」ことを伝える
+   */
+  .rail {
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* 朝と夜、過去メニューの回を切り替えたとき、中身をふわっと入れ替える */
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* スクロールで画面に入ってくるものを、下から静かに浮かび上がらせる */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fade-in {
+    animation: fade 0.9s ease both;
+  }
+
+  /*
+   * スクロール量に連動させる（JS なし）。対応していないブラウザでは何もせず、最初から見えている。
+   * ページの一番下にある要素は「入りきる」前にスクロールが終わって薄いまま残るので、付けないこと。
+   */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 180px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    transition: none;
+  }
+  .logo {
+    transition: none;
+  }
 }

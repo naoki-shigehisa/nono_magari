@@ -37,10 +37,7 @@
   filter: drop-shadow(-2px 4px 3px rgb(38 14 2 / 0.5)) drop-shadow(-12px 20px 22px rgb(38 14 2 / 0.42));
 }
 
-/*
- * 見出し。サイト共通の h2 / h3 の指定（ゴシック・字間 0）は globals.css にレイヤーなしで
- * 書かれていて Tailwind のクラスでは上書きできないので、ここで明朝体と字間を指定する。
- */
+/* 見出し。この LP の明朝体をそのまま使い、字間を広く取って中央に置く */
 .heading {
   font-family: inherit;
   font-weight: 400;
@@ -72,7 +69,7 @@
   white-space: nowrap;
 }
 
-/* 実例の見出し（縦書き）。サイト共通の h2 の指定を明朝体で上書きする（.heading と同じ理由） */
+/* 実例の見出し（縦書き） */
 .verticalHeading {
   composes: vertical;
   font-family: inherit;

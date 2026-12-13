@@ -1,20 +1,19 @@
-import { site, type Mode } from "@/content";
-import { CONTENT_WIDTH, SECTION_X, theme } from "@/lib/theme";
+import { site } from "@/content";
+import { SECTION_X } from "@/lib/layout";
 
-export function InstagramCta({ mode }: { mode: Mode }) {
+/** Instagram への案内。ページの結びに、ロゴと同じく中央に置く */
+export function InstagramCta() {
   return (
-    <section className={`${SECTION_X} py-12`}>
-      <div className={`${CONTENT_WIDTH} mx-auto text-center`}>
-        <div className="text-sm opacity-70">Follow us on Instagram</div>
-        <a
-          href={site.instagram.url}
-          rel="noopener noreferrer"
-          aria-label={`Instagram ${site.instagram.handle}`}
-          className={`inline-flex items-center justify-center mt-1 text-base sm:text-lg px-3 py-2 rounded underline underline-offset-4 sm:no-underline transition-colors focus:outline-none ${theme[mode].link}`}
-        >
-          <span>{site.instagram.handle}</span>
-        </a>
-      </div>
+    <section className={`${SECTION_X} py-24 text-center md:py-36`}>
+      <p className="text-xs tracking-[0.2em] text-muted">Follow us on Instagram</p>
+      <a
+        href={site.instagram.url}
+        rel="noopener noreferrer"
+        aria-label={`Instagram ${site.instagram.handle}`}
+        className="mt-4 inline-block border-b border-line pb-1.5 font-mincho text-[1.625rem] tracking-[0.06em] text-ink transition-colors duration-300 hover:border-ink focus:outline-none focus-visible:border-ink md:text-[2.25rem]"
+      >
+        {site.instagram.handle}
+      </a>
     </section>
   );
 }

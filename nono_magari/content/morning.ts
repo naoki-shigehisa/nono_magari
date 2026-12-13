@@ -5,7 +5,7 @@ const pastMenus: PastMenu[] = [
   {
     date: "2025/8/30",
     label: "PRE-OPENING",
-    image: { src: "/menu_1.jpg", alt: "2025/8/30 PRE-OPENING の朝ごはん定食" },
+    image: { src: "/menu_1.jpg", alt: "2025/8/30 PRE-OPENING の朝ごはん定食", width: 1565, height: 1046 },
     food: [
       {
         title: "朝ごはん定食",
@@ -24,7 +24,7 @@ const pastMenus: PastMenu[] = [
   },
   {
     date: "2025/9/28",
-    image: { src: "/menu_2.jpg", alt: "2025/9/28 の朝ごはん定食" },
+    image: { src: "/menu_2.jpg", alt: "2025/9/28 の朝ごはん定食", width: 1046, height: 1565 },
     food: [
       {
         title: "朝ごはん定食",
@@ -160,7 +160,7 @@ const pastMenus: PastMenu[] = [
   },
   {
     date: "2026/10/11",
-    image: { src: "/menu_3.jpg", alt: "2026/10/11 の季節の野菜プレート、栗ご飯と豚汁" },
+    image: { src: "/menu_3.jpg", alt: "2026/10/11 の季節の野菜プレート、栗ご飯と豚汁", width: 1174, height: 1565 },
     food: [
       {
         title: "季節のお魚定食",
@@ -191,7 +191,7 @@ const pastMenus: PastMenu[] = [
   },
   {
     date: "2026/11/7",
-    image: { src: "/menu_4.jpg", alt: "2026/11/7 の季節の野菜プレート" },
+    image: { src: "/menu_4.jpg", alt: "2026/11/7 の季節の野菜プレート", width: 1174, height: 1565 },
     food: [
       {
         title: "季節のお魚定食",
@@ -222,7 +222,7 @@ const pastMenus: PastMenu[] = [
   },
   {
     date: "2026/12/11・12/12",
-    image: { src: "/menu_6.jpg", alt: "2026/12/11・12/12 の季節の野菜プレート" },
+    image: { src: "/menu_6.jpg", alt: "2026/12/11・12/12 の季節の野菜プレート", width: 1108, height: 1477 },
     food: [
       {
         title: "季節のお魚定食",
@@ -261,7 +261,7 @@ export const morning: ModeContent = {
         "旬の食材、心地よい空間、素材の味を大切に。",
         "東京の真ん中で、やさしい朝ごはんをどうぞ。",
       ],
-      image: { src: "/nono_3.jpg", alt: "朝の光が差し込む、野々の木のテーブルと椅子" },
+      image: { src: "/nono_3.jpg", alt: "朝の光が差し込む、野々の木のテーブルと椅子", width: 1340, height: 1664 },
     },
     {
       title: "こだわりの素材を大切に。",
@@ -271,7 +271,7 @@ export const morning: ModeContent = {
         "必要以上に味を重ねず、素材が持つ輪郭をそのまま味わっていただく。",
         "そんな静かな料理を、一つひとつ丁寧に仕立てています。",
       ],
-      image: { src: "/nono_1.jpg", alt: "野々の朝ごはん定食。焼き鮭、卵かけご飯、味噌汁、小鉢、お茶" },
+      image: { src: "/nono_1.jpg", alt: "野々の朝ごはん定食。焼き鮭、卵かけご飯、味噌汁、小鉢、お茶", width: 1440, height: 1920 },
     },
   ],
   pastMenus,
@@ -281,8 +281,8 @@ export const morning: ModeContent = {
       "不定期で間借り営業をしている、和食の朝ごはん屋です。",
       "2025年に西荻窪の okatte にしおぎ ではじまり、いまは鷺ノ宮・都立家政の MITATE と西荻窪の 間（あわい） にて。",
     ],
+    nextOpen: "2027年1月9日",
     lines: [
-      "NEXT OPEN 2027年1月9日",
       "OPEN 8:00 / CLOSE 16:00 (L.O. 15:30)",
       "東京都杉並区西荻南3-9-8 間（あわい）",
     ],

@@ -1,45 +1,75 @@
-import { Fragment } from "react";
 import { site, type ShopInfo } from "@/content";
-import { CONTENT_WIDTH, SECTION_X } from "@/lib/theme";
+import { CONTENT_WIDTH, SECTION_X } from "@/lib/layout";
+import { splitNote } from "./MenuList";
 
-/** 店舗情報（次回営業日 / 営業時間 / 住所 / アクセス） */
+/** 店舗情報（次回営業日 / 営業時間 / 住所 / アクセス）。不定期営業なので、次回営業日をいちばん大きく見せる */
 export function Info({ info }: { info: ShopInfo }) {
   return (
-    <section className={`flex justify-center ${SECTION_X} py-16 sm:py-24`}>
-      <div className={`${CONTENT_WIDTH} text-center`}>
-        <h3 className="text-xl sm:text-2xl">{info.name}</h3>
-        {info.description && (
-          <p className="mt-3 text-xs sm:text-sm leading-relaxed opacity-70">
-            {info.description.map((line, i) => (
-              <Fragment key={line}>
-                {i > 0 && <br />}
+    <section className={`${SECTION_X} pt-24 md:pt-36`}>
+      <div className={`reveal ${CONTENT_WIDTH} mx-auto md:grid md:grid-cols-12 md:gap-x-10`}>
+        <div className="md:col-span-5">
+          <h2 className="font-mincho text-[1.75rem] leading-tight font-medium tracking-[0.2em] text-ink md:text-[2rem]">
+            {info.name}
+          </h2>
+          {info.description && (
+            <p className="mt-6 max-w-[30em] text-[13px] leading-[2.1] tracking-[0.04em] wrap-anywhere break-keep">
+              {info.description.map((line) => (
+                <span key={line} className="block">
+                  {line}
+                </span>
+              ))}
+            </p>
+          )}
+        </div>
+
+        <div className="mt-12 md:col-span-7 md:mt-1">
+          <div className="border-t border-line py-7 md:py-9">
+            <p className="text-[11px] tracking-[0.25em] text-muted">NEXT OPEN</p>
+            <p className="mt-3 font-mincho text-[1.75rem] leading-[1.5] tracking-[0.08em] text-ink md:text-[2.25rem]">
+              <NextOpen>{info.nextOpen}</NextOpen>
+            </p>
+          </div>
+
+          <ul className="list-none pl-0 font-mincho text-base tracking-[0.06em] text-ink">
+            {info.lines.map((line) => (
+              <li key={line} className="border-t border-line py-5">
                 {line}
-              </Fragment>
+              </li>
             ))}
-          </p>
-        )}
-        <ul className="mt-5 space-y-2 text-sm sm:text-base">
-          {info.lines.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-        {/* 最寄り駅と地図。住所の下に一段小さく添える */}
-        <address className="mt-4 not-italic text-xs sm:text-sm leading-relaxed opacity-70">
-          {site.access.map((line) => (
-            <p key={line}>{line}</p>
-          ))}
-          <p className="mt-2">
-            <a
-              href={site.venue.mapUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-4 decoration-current/40 hover:opacity-80"
-            >
-              Google Map
-            </a>
-          </p>
-        </address>
+          </ul>
+
+          {/* 最寄り駅と地図。住所の下に一段小さく添える */}
+          <address className="-mt-2 text-[13px] leading-[2] tracking-[0.04em] not-italic">
+            {site.access.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+            <p className="mt-3">
+              <a
+                href={site.venue.mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="border-b border-line pb-0.5 text-ink transition-colors duration-300 hover:border-ink"
+              >
+                Google Map
+              </a>
+            </p>
+          </address>
+        </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * 次回営業日。「未定（Instagram でお知らせします）」のように（…）が付くときは、
+ * そこだけ本文の大きさに落として、日付（や「未定」）が大きく読めるようにする。
+ */
+function NextOpen({ children }: { children: string }) {
+  const [main, note] = splitNote(children);
+  return (
+    <>
+      {main}
+      {note && <span className="block text-sm tracking-[0.06em] text-body md:inline md:pl-2 md:text-base">{note}</span>}
+    </>
   );
 }
