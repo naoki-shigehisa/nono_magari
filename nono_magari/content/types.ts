@@ -1,6 +1,12 @@
 /** 画面のモード。ヒーローの Morning / Night 切替で切り替わる */
 export type Mode = "morning" | "night";
 
+/**
+ * 写真。width / height は元画像の縦横（px）で、切り抜かずに元の縦横比のまま表示するために使う。
+ * 縦長か横長かで、置き方も変わる。
+ */
+export type Photo = { src: string; alt: string; width: number; height: number };
+
 export type MenuGroup = {
   /** 冷菜 / 温菜 / 〇〇定食 など。省略時は見出しなし */
   title?: string;
@@ -13,19 +19,20 @@ export type PastMenu = {
   /** PRE-OPENING などの補足ラベル */
   label?: string;
   /** 写真（あれば） */
-  image?: { src: string; alt: string };
+  image?: Photo;
   /** 料理 */
   food: MenuGroup[];
   /** 日本酒（酒場のみ） */
   sake?: string[];
 };
 
-/** 見出し + 本文 + 写真 の 2 カラムセクション */
+/** 見出し + 本文 + 写真 のセクション。見出しと本文は縦書きで表示する */
 export type ConceptSection = {
+  /** 見出し。読点（、）のところで行（列）が変わる */
   title: string;
-  /** 1 要素 = 1 行（改行で区切って表示） */
+  /** 1 要素 = 1 行。縦書きでは 1 行が 1 列になり、折り返さない */
   lines: string[];
-  image: { src: string; alt: string };
+  image: Photo;
 };
 
 /** 店舗情報（NEXT OPEN / 営業時間 / 住所 など） */
@@ -33,7 +40,9 @@ export type ShopInfo = {
   name: string;
   /** 店名の下に添える短い紹介文。1 要素 = 1 行。省略可 */
   description?: string[];
-  /** 1 要素 = 1 行 */
+  /** 次回の営業日。「NEXT OPEN」の下に大きく表示する（例: 2027年1月9日） */
+  nextOpen: string;
+  /** 営業時間・住所など。1 要素 = 1 行 */
   lines: string[];
 };
 
@@ -62,5 +71,5 @@ export type Work = {
   /** 提供したメニュー */
   menu?: { title?: string; items: { name: string; price?: string }[] }[];
   /** 写真。1 枚目を大きく表示する */
-  images: { src: string; alt: string; width: number; height: number }[];
+  images: Photo[];
 };

@@ -22,13 +22,13 @@ app/           ルーティングとグローバル設定（Next.js の規約に
   works/page.tsx 実績ページ（/works）の入口。<Works /> を描画するだけ
   sitemap.ts     /sitemap.xml（検索エンジン向け）
   robots.ts      /robots.txt（検索エンジン向け）
-  globals.css    Tailwind の読み込みとテーマ変数
+  globals.css    Tailwind の読み込み、色（朝・夜）の CSS 変数、縦書きや動きの指定
 
 components/    画面を構成するコンポーネント（セクション単位）
   Home.tsx       Morning / Night の状態を持ち、各セクションを並べる
   Hero.tsx       ロゴと Morning / Night 切替
-  Concept.tsx    見出し + 本文 + 写真の 2 カラムセクション
-  PastMenus.tsx  過去メニュー（日付タブで 1 回分ずつ表示）
+  Concept.tsx    写真と、縦書きの見出し + 本文のセクション
+  PastMenus.tsx  過去メニュー（日付の一覧から 1 回分ずつ、お品書きのように表示）
   MenuList.tsx   小見出し付きの品目リスト
   Info.tsx       店舗情報（次回営業日 / 営業時間 / 住所）
   Works.tsx      実績ページ本体（Morning の配色で固定）
@@ -44,30 +44,32 @@ content/       文言・データ。日々の更新はここだけで済むよ�
   index.ts       まとめて export
 
 lib/
-  theme.ts       Morning / Night で切り替わる色クラスの一覧
+  layout.ts      セクション共通の幅と左右余白
 ```
 
 ### 方針
 
 - **見た目（components）と中身（content）を分ける。** 営業日やメニューの更新でコンポーネントを触らないようにする。
-- **モードによる色の分岐は `lib/theme.ts` に集める。** コンポーネント内で `mode === "night" ? ... : ...` を書かず、`theme[mode].xxx` を参照する。
+- **色は `app/globals.css` の CSS 変数に集める。** コンポーネントでは `bg-paper` / `bg-tint` / `text-ink` / `text-body` / `text-muted` / `border-line` を使い、`mode === "night" ? ... : ...` を書かない。朝と夜は `<html data-mode>` で変数ごと切り替わる。
+- **書体は 2 つ。** 明朝（`font-mincho`）はロゴと同じ声で話すところ（見出し・コンセプト・おしながき・日付）、ゴシック（既定）は補足やラベルなどの小さな文字。
+- **飾りを足さない。** 角丸・影・カードは使わず、写真（切り抜かない）・文字・細い罫・余白だけで組む。
 - **セクションは 1 ファイル 1 コンポーネント。** 新しいセクションを足すときは `components/` に追加し、`Home.tsx` で並べる。
 
 ## よくある更新
 
 ### 次回の営業日や営業時間を変える
 
-`content/morning.ts` または `content/night.ts` の `info.lines` を編集します。
+`content/morning.ts` または `content/night.ts` の `info` を編集します。次回の営業日は `nextOpen`（「NEXT OPEN」の下に大きく出ます）、営業時間や住所は `lines` です。
 
 ### 過去メニューを追加する
 
-`content/morning.ts` または `content/night.ts` の `pastMenus` 配列の末尾に 1 件追加します。日付順（古い順）に並べてください。タブは自動で生成され、最新の回が初期表示になります。
+`content/morning.ts` または `content/night.ts` の `pastMenus` 配列の末尾に 1 件追加します。日付順（古い順）に並べてください。日付の一覧は自動で生成され（年ごと・新しい順）、最新の回が初期表示になります。
 
 ```ts
 {
   date: "2026/10/11",
   label: "PRE-OPENING",             // 任意
-  image: { src: "/xxx.jpg", alt: "..." }, // 任意（public/ に置く）
+  image: { src: "/xxx.jpg", alt: "...", width: 1200, height: 1600 }, // 任意（public/ に置く）
   food: [
     { title: "冷菜", items: ["..."] },  // title は省略可
   ],
@@ -75,21 +77,27 @@ lib/
 }
 ```
 
+写真は切り抜かずに元の縦横比で表示するので、`width` / `height` に元画像の大きさ（px）を書きます。縦長なら品書きの左に、横長なら品書きの上に置かれます。品名の終わりの `（…）` は、自動で一段小さく表示されます。
+
 ### 実績を追加する
 
-`content/works.ts` の `works` 配列の先頭に 1 件追加します（新しい順）。写真は `public/works/` に置き、`images` の 1 枚目が左側に大きく、2 枚目以降がカード下部に全幅で表示されます。
+`content/works.ts` の `works` 配列の先頭に 1 件追加します（新しい順）。写真は `public/works/` に置き、`images` の 1 枚目が左側に大きく、2 枚目以降がその下に全幅で表示されます。
 
 ### コンセプト文を変える
 
-`content/morning.ts` または `content/night.ts` の `concepts` を編集します。`lines` の 1 要素が 1 行になります。
+`content/morning.ts` または `content/night.ts` の `concepts` を編集します。見出しと本文は縦書きで表示されます。
+
+- `title` は読点（、）のところで列が変わります。
+- `lines` の 1 要素が 1 列になり、途中で折り返しません。1 列が長いとスマホで縦に伸びるので、35 文字くらいまでを目安にしてください。
+- `image` には元画像の大きさ（`width` / `height`）を書きます。切り抜かずに表示し、縦長か横長かで置き方が変わります。
 
 ### 色を変える
 
-`lib/theme.ts` を編集します。ページ全体の背景色は `app/globals.css` の CSS 変数（Morning）と `theme.night.page`（Night）にあります。
+`app/globals.css` の CSS 変数を編集します。`:root` が朝、`:root[data-mode="night"]` が夜です。色を足すときは、同じファイルの `@property` と `@theme` にも足してください（朝夜の切替でゆっくり移り変わるようになります）。
 
 ## 弁当ケータリングの LP（/catering）
 
-Instagram 広告の誘導先。トップや `/works` とは別の見た目（明朝体・木目の背景）で、見た目と Meta ピクセルは `app/catering/layout.tsx` 以下に閉じている。Tailwind のクラスで書きにくい見た目（木目に重ねる光と陰・弁当の影・縦書きのお品書き）は `components/catering/catering.module.css` にある。
+Instagram 広告の誘導先。トップや `/works` とは別の見た目（木目の背景・生成りの面）で、見た目と Meta ピクセルは `app/catering/layout.tsx` 以下に閉じている（フッターもこの LP の中に持っている）。Tailwind のクラスで書きにくい見た目（木目に重ねる光と陰・弁当の影・縦書きのお品書き）は `components/catering/catering.module.css` にある。
 
 | パス | 役割 |
 |---|---|

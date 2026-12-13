@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { site, type Mode } from "@/content";
-import { theme } from "@/lib/theme";
 import { modeIcons } from "./ModeIcons";
 
 const MODES: { value: Mode; label: string }[] = [
@@ -15,25 +14,16 @@ type Props = {
 
 /** ロゴと Morning / Night の切替 */
 export function Hero({ mode, onChange }: Props) {
-  const t = theme[mode];
   return (
-    <section
-      className={`relative w-full min-h-[70vh] sm:min-h-[80vh] flex items-center justify-center overflow-hidden ${t.hero}`}
-    >
+    <section className="relative w-full min-h-[70vh] sm:min-h-[80vh] flex items-center justify-center overflow-hidden">
       {/* 見た目はロゴだけにしたいので、ページの h1 はスクリーンリーダー・検索エンジン向けに視覚的に隠す */}
       <h1 className="sr-only">
         {site.name} | {site.tagline}
       </h1>
-      <Image
-        src="/nono_logo.png"
-        alt={`${site.name} ロゴ`}
-        fill
-        className={`object-contain transition-[filter,opacity] duration-300 ${t.heroLogo}`}
-        priority
-      />
+      <Image src="/nono_logo.png" alt={`${site.name} ロゴ`} fill preload className="logo object-contain" />
       <div className="absolute bottom-3 sm:bottom-5 left-1/2 -translate-x-1/2 z-10">
         {/* 太陽 / 月の小さなアイコン。選択中は塗りつぶし、非選択は線画。どちらも控えめな濃さにする */}
-        <div className={`flex items-center justify-center ${t.heroSwitch}`}>
+        <div className="flex items-center justify-center text-ink">
           {MODES.map((m) => {
             const selected = m.value === mode;
             const Icon = modeIcons[m.value];

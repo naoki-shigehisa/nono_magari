@@ -1,33 +1,76 @@
-import { Fragment } from "react";
 import Image from "next/image";
-import type { ConceptSection, Mode } from "@/content";
-import { CONTENT_WIDTH, SECTION_X, theme } from "@/lib/theme";
+import type { ConceptSection } from "@/content";
 
 type Props = {
   section: ConceptSection;
-  mode: Mode;
+  /** 写真を右に寄せて小さめに置く（2 つ目のセクション）。既定は左いっぱいに大きく */
+  flip?: boolean;
 };
 
-/** 見出し + 本文（左）と写真（右）の 2 カラム。スマホでは写真が上 */
-export function Concept({ section, mode }: Props) {
-  const t = theme[mode];
+/** 見出しを読点（、）のところで分ける。縦書きで 1 列が長くなりすぎないように */
+function splitTitle(title: string): string[] {
+  const parts = title.split("、");
+  return parts.map((part, i) => (i < parts.length - 1 ? `${part}、` : part)).filter(Boolean);
+}
+
+/**
+ * 写真の幅。切り抜かずに元の縦横比で見せるので、縦長・横長それぞれに合う幅を持つ。
+ * 1 つ目は画面の左端から大きく、2 つ目は右に寄せて一回り小さく置き、同じ形の繰り返しにしない。
+ */
+const FIGURE = {
+  lead: {
+    portrait: { box: "w-[84%] md:w-[46%] md:max-w-[760px]", sizes: "(min-width: 768px) 46vw, 84vw" },
+    landscape: { box: "w-[92%] md:w-[58%] md:max-w-[1000px]", sizes: "(min-width: 768px) 58vw, 92vw" },
+  },
+  flip: {
+    portrait: {
+      box: "ml-auto w-[68%] md:mr-[8%] md:w-[34%] md:max-w-[520px]",
+      sizes: "(min-width: 768px) 34vw, 68vw",
+    },
+    landscape: {
+      box: "ml-auto w-[88%] md:mr-[6%] md:w-[46%] md:max-w-[760px]",
+      sizes: "(min-width: 768px) 46vw, 88vw",
+    },
+  },
+} as const;
+
+/** 写真と、縦書きの見出し + 本文。ロゴと同じ縦組みで、行の長さの違いをそのまま余白にする */
+export function Concept({ section, flip = false }: Props) {
+  const { image } = section;
+  const figure = FIGURE[flip ? "flip" : "lead"][image.height > image.width ? "portrait" : "landscape"];
+
   return (
     <section
-      className={`${SECTION_X} py-16 sm:py-24 ${CONTENT_WIDTH} mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center`}
+      className={`mx-auto flex max-w-[1920px] flex-col gap-y-12 pt-20 sm:pt-28 md:items-start md:pt-36 ${
+        flip ? "md:flex-row-reverse" : "md:flex-row"
+      }`}
     >
-      <div className="order-2 md:order-1">
-        <h2 className={`text-2xl md:text-2xl ${t.heading}`}>{section.title}</h2>
-        <p className={`mt-4 text-sm sm:text-base leading-relaxed ${t.body}`}>
-          {section.lines.map((line, i) => (
-            <Fragment key={i}>
-              {i > 0 && <br />}
-              {line}
-            </Fragment>
-          ))}
-        </p>
-      </div>
-      <div className={`order-1 md:order-2 aspect-[4/3] relative rounded-xl overflow-hidden ${t.imageFrame}`}>
-        <Image src={section.image.src} alt={section.image.alt} fill className="object-cover" />
+      <figure className={`reveal shrink-0 ${figure.box}`}>
+        <Image
+          src={image.src}
+          alt={image.alt}
+          width={image.width}
+          height={image.height}
+          sizes={figure.sizes}
+          className="h-auto w-full"
+        />
+      </figure>
+
+      <div className={`flex flex-1 px-8 sm:px-10 md:justify-center md:pt-20 ${flip ? "justify-start" : "justify-end"}`}>
+        <div className="tategaki reveal font-mincho">
+          <h2 className="text-[1.375rem] leading-[1.9] font-medium tracking-[0.3em] text-ink md:text-[1.625rem]">
+            {splitTitle(section.title).map((line) => (
+              <span key={line} className="block whitespace-nowrap">
+                {line}
+              </span>
+            ))}
+          </h2>
+          <p className="tategaki-lines mr-9 text-sm leading-[2.4] tracking-[0.18em] text-body md:mr-12 md:text-[0.9375rem]">
+            {section.lines.map((line, i) => (
+              <span key={i}>{line}</span>
+            ))}
+          </p>
+        </div>
       </div>
     </section>
   );

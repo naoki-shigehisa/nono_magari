@@ -1,18 +1,23 @@
 import type { Metadata } from "next";
-import { Noto_Sans_JP, Geist_Mono } from "next/font/google";
+import { Noto_Sans_JP, Shippori_Mincho } from "next/font/google";
 import "./globals.css";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { content, site } from "@/content";
 
-const geistSans = Noto_Sans_JP({
-  variable: "--font-geist-sans",
+/** ゴシック。補足やラベル、店舗情報などの小さな文字に使う */
+const notoSans = Noto_Sans_JP({
+  variable: "--font-noto-sans",
   weight: ["400", "500", "700"],
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+/** 明朝。ロゴと同じ声で話すところ（見出し・コンセプト・おしながき）に使う */
+const shippori = Shippori_Mincho({
+  variable: "--font-shippori",
+  weight: ["400", "500"],
+  display: "swap",
+  // 日本語フォントは文字の範囲ごとに分割して配信され、ページで使う文字の分だけ読み込まれる
+  preload: false,
 });
 
 const title = `${site.name} | ${site.tagline}`;
@@ -116,7 +121,7 @@ export default function RootLayout({
   return (
     <html lang="ja">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}
+        className={`${notoSans.variable} ${shippori.variable} font-sans antialiased`}
       >
         <script
           type="application/ld+json"

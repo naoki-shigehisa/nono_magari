@@ -246,7 +246,7 @@ const pastMenus: PastMenu[] = [
   },
   {
     date: "2026/11/20",
-    image: { src: "/menu_5.jpg", alt: "2026/11/20 のカレープレート。蓮根の山椒味噌キーマ、柿のライタ、春菊のアチャール、雑穀バスマティライス" },
+    image: { src: "/menu_5.jpg", alt: "2026/11/20 のカレープレート。蓮根の山椒味噌キーマ、柿のライタ、春菊のアチャール、雑穀バスマティライス", width: 1600, height: 1066 },
     food: [
       {
         title: "冷菜",
@@ -295,15 +295,15 @@ export const night: ModeContent = {
         "決まった定番はありません。",
         "今いちばん美味しいものを、今の一杯と合わせてどうぞ。",
       ],
-      image: { src: "/nono_4.jpg", alt: "野々酒場の木のカウンターと花、ペンダントライト" },
+      image: { src: "/nono_4.jpg", alt: "野々酒場の木のカウンターと花、ペンダントライト", width: 1565, height: 1046 },
     },
   ],
   pastMenus,
   info: {
     name: "野々 酒場",
     description: ["朝ごはん屋 野々の、夜の営業。日本酒と季節の肴を。"],
+    nextOpen: "未定（Instagram でお知らせします）",
     lines: [
-      "NEXT OPEN 未定（Instagram でお知らせします）",
       "OPEN 18:00 / CLOSE 24:00 (L.O. 23:30)",
       "東京都杉並区西荻南3-9-8 間（あわい）",
     ],
