@@ -41,12 +41,12 @@ function Chunks({ chunks }: { chunks: readonly string[] }) {
 
 /**
  * ファーストビュー。広告のクリエイティブ（CR）と同じ順番・同じ文言で、
- * 見た目も CR に合わせて、木の天板に弁当を置いている。
+ * 見た目も CR に合わせて、木の天板に弁当を置いている（木目に重ねる光と陰は、呼び出し側の .sunlit）。
  */
 function Hero() {
   const { hero, heroImage } = catering;
   return (
-    <section className={`${css.sunlit} pb-10`}>
+    <section className="pb-10">
       <CateringHeader />
       <div className={`${COLUMN} text-center`}>
         {/* 1 行目（9 文字）が狭い画面でも折り返さないよう、文字の大きさを画面の幅に合わせる */}
@@ -116,65 +116,86 @@ function Hero() {
   );
 }
 
-/** お届けの実例。実際に届けたお弁当と包みの写真、その日のお品書き（縦書き） */
+/** 木目の上に置く写真。紙焼きを天板に置いたように、下へ影を落とす */
+const PRINT_SHADOW = "shadow-[0_20px_36px_-16px_rgba(20,8,0,0.8)]";
+
+/**
+ * お届けの実例。ファーストビューと同じ木目の上で続ける。
+ * 売り込みの見せ方（大きな数字・太字の呼びかけ）はせず、写真を左右にずらして置き、
+ * 見出し・写真に添える文・お品書きを縦書きにして、静かに見せる。
+ */
 function Example() {
   const { example } = catering;
-  const { menu } = example;
+  const { main, sub } = example.photos;
+  const { menu, cta } = example;
   return (
-    <section className={`${COLUMN} pt-16 pb-14`}>
-      <h2 className={css.heading}>{example.title}</h2>
-      <p className="mt-7 text-center">
-        <span className="block text-[0.8125rem] tracking-[0.24em] [text-indent:0.24em] opacity-75">
-          {example.label}
-        </span>
-        <span className="mt-1 flex items-baseline justify-center gap-1.5">
-          <strong className="text-[3.25rem] leading-none font-bold tracking-[0.04em] text-[#7a4219]">
-            {example.people.number}
-          </strong>
-          <span className="text-lg tracking-[0.16em]">{example.people.unit}</span>
-        </span>
-      </p>
-
-      {example.photos.map((photo, i) => (
-        <figure key={photo.src} className={i === 0 ? "mt-8" : "mt-10"}>
-          <Image
-            src={photo.src}
-            alt={photo.alt}
-            width={photo.width}
-            height={photo.height}
-            sizes={PHOTO_SIZES}
-            loading="lazy"
-            className="w-full h-auto rounded-[3px] shadow-[0_12px_28px_-10px_rgba(61,42,26,0.45)]"
-          />
-          <figcaption className="mt-4 text-center text-[0.9375rem] leading-[2] tracking-[0.1em]">
-            <Lines lines={photo.caption} />
-          </figcaption>
-        </figure>
-      ))}
-
-      <h3 className={`${css.subheading} mt-12`}>{menu.title}</h3>
-      {/* 紙は文字の列より少し広げて、品数が多くても文字を大きく保つ */}
-      <div className={`${css.menuPaper} -mx-3 mt-5`}>
-        <ul className={css.menu} style={{ "--menu-lines": menu.items.length } as CSSProperties}>
-          {menu.items.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
+    // 写真を画面の端まで寄せるので、左右の余白は中の要素ごとに付ける
+    <section className="mx-auto w-full max-w-[520px] pt-20 pb-16">
+      {/* 1 枚目は左端から。右の余白に見出しを縦書きで置く */}
+      <div className="grid grid-cols-[1fr_22%] items-start">
+        <div className="order-2 flex flex-col items-center gap-5 pt-1">
+          <h2 className={css.verticalHeading}>{example.title}</h2>
+          <span aria-hidden="true" className="h-14 w-px bg-current opacity-40" />
+        </div>
+        <Image
+          src={main.src}
+          alt={main.alt}
+          width={main.width}
+          height={main.height}
+          sizes="(min-width: 520px) 406px, 78vw"
+          loading="lazy"
+          className={`order-1 w-full h-auto rounded-r-[2px] ${PRINT_SHADOW}`}
+        />
       </div>
-      <p className="mt-4 text-center text-xs tracking-[0.08em] opacity-75">
-        <Chunks chunks={menu.note} />
-      </p>
-    </section>
-  );
-}
 
-/** 木目の帯に置くボタン（実例のすぐ下）。写真を見た直後に、そのまま聞けるようにする */
-function ExampleCta() {
-  const { cta } = catering.example;
-  return (
-    <section className={`${css.band} py-11`}>
-      <div className={`${COLUMN} text-center`}>
-        <p className="text-[clamp(0.875rem,4.3vw,1.0625rem)] font-bold leading-[1.8] tracking-[0.12em] [text-indent:0.12em]">
+      <div className="mt-10 px-6">
+        <p className="text-[1.1875rem] leading-[2] tracking-[0.14em]">
+          <Lines lines={example.lead} />
+        </p>
+        <p className="mt-2 text-[0.8125rem] leading-[2] tracking-[0.12em] opacity-85">
+          <Lines lines={example.text} />
+        </p>
+      </div>
+
+      {/* 2 枚目は右端まで。左の余白に、添える文を縦書きで置く */}
+      <figure className="mt-14 grid grid-cols-[28%_1fr] items-end">
+        <figcaption
+          className={`${css.vertical} justify-self-center text-[0.8125rem] leading-[2.1] tracking-[0.18em]`}
+        >
+          <Lines lines={sub.caption} />
+        </figcaption>
+        <Image
+          src={sub.src}
+          alt={sub.alt}
+          width={sub.width}
+          height={sub.height}
+          sizes="(min-width: 520px) 374px, 72vw"
+          loading="lazy"
+          className={`w-full h-auto rounded-l-[2px] ${PRINT_SHADOW}`}
+        />
+      </figure>
+
+      <div className="mt-16 px-6">
+        <h3 className={`${css.label} flex items-center gap-4`}>
+          {menu.title}
+          <span aria-hidden="true" className="h-px flex-1 bg-current opacity-40" />
+        </h3>
+        {/* 文字の列より少し広げて、品数が多くても文字を大きく保つ */}
+        <div className={`${css.menuFrame} -mx-2 mt-7`}>
+          <ul className={css.menu} style={{ "--menu-lines": menu.items.length } as CSSProperties}>
+            {menu.items.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <p className="mt-7 border-t border-current/40 pt-4 text-right text-xs tracking-[0.1em] opacity-80">
+          <Chunks chunks={menu.note} />
+        </p>
+      </div>
+
+      {/* 写真を見た流れで、そのまま聞けるようにする。ここも呼びかけは控えめに */}
+      <div className="mt-16 px-6 text-center">
+        <p className="text-[0.9375rem] leading-[2] tracking-[0.12em] [text-indent:0.12em]">
           <Lines lines={cta.lines} />
         </p>
         <div className="mt-6">
@@ -336,13 +357,11 @@ export function CateringLp() {
   return (
     <>
       <main>
-        <Hero />
-
-        <div className={PAPER}>
+        {/* ファーストビューから実例までは、同じ木目の上で続ける */}
+        <div className={css.sunlit}>
+          <Hero />
           <Example />
         </div>
-
-        <ExampleCta />
 
         <div className={PAPER}>
           <About />

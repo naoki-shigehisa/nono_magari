@@ -103,7 +103,7 @@ Instagram 広告の誘導先。トップや `/works` とは別の見た目（明
   - `wood.webp` … 背景の木目。繰り返しても継ぎ目が出ないように加工してある（上下・左右の端がつながる）。差し替えるときも、端がつながる画像にする。
   - `og.jpg` … SNS にリンクを貼ったときの画像（1200×630）。透明な画像は使えないので、木目に弁当を置いた 1 枚を別に持っている。弁当の写真を替えたら、これも作り直す。
   - `delivery-*.webp` … 「お届けの実例」の写真。
-- 「お届けの実例」の人数・写真・お品書きは `content/catering.ts` の `example`。お品書きは 1 品 1 行の縦書きで、品数が増えても紙の幅に収まるように文字の大きさが自動で決まる。
+- 「お届けの実例」の文・写真・お品書きは `content/catering.ts` の `example`。ファーストビューと同じ木目の上で続けて見せていて、見出し・2 枚目の写真に添える文・お品書きは縦書き。お品書きは 1 品 1 行で、品数が増えても幅に収まるように文字の大きさが自動で決まる。
 - 計測は `lib/analytics.ts` にまとめている。GA4 はサイト全体（`app/layout.tsx` → `components/GoogleAnalytics.tsx`）、Meta ピクセルは `/catering` 以下だけ（`components/catering/MetaPixel.tsx`）。ID は環境変数で渡し、未設定ならタグを読み込まない。`next dev` では、送るはずだったイベントがコンソールに `[analytics]` 付きで出る。
 
   ```
@@ -122,4 +122,4 @@ Instagram 広告の誘導先。トップや `/works` とは別の見た目（明
   未設定なら送らない（転送はする）。`next dev` では GA4 の検証用エンドポイントに送り、結果をコンソールに出す。
 
 - 送信の検知は、フォームの iframe の `load` 2 回目を「送信した」とみなす方法（`components/catering/ApplyForm.tsx`）。**Google フォームが 1 ページ構成であることが前提**で、フォームにセクション（改ページ）を足すと誤検知する。
-- ボタンのクリックは `catering_contact_start`（GA4）/ `Contact`（Meta）で数える。`method` は `form`（簡易フォーム。`/catering/apply` を開いたときに送る）/ `instagram_dm` / `form_direct` / `order_form`（ご注文フォーム）、`position` は `hero` / `example`（実例の下）/ `bottom` / `sticky` / `apply` / `order`。1 セッションで `method` ごとに 1 回だけ送る。
+- ボタンのクリックは `catering_contact_start`（GA4）/ `Contact`（Meta）で数える。`method` は `form`（簡易フォーム。`/catering/apply` を開いたときに送る）/ `instagram_dm` / `form_direct` / `order_form`（ご注文フォーム）、`position` は `hero` / `example`（実例の最後）/ `bottom` / `sticky` / `apply` / `order`。1 セッションで `method` ごとに 1 回だけ送る。

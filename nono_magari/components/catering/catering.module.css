@@ -21,13 +21,16 @@
 }
 
 /*
- * 日の当たった天板（ファーストビューと送信完了ページ）。木目（.wood）の上に、広告と同じ向きの
- * 光と陰を重ねる。右上から光が差し、左下が陰になる。弁当の影（.bento）も同じ向きに落としている。
+ * 日の当たった天板（ファーストビュー〜お届けの実例、送信完了ページ）。木目（.wood）の上に、
+ * 広告と同じ向きの光と陰を重ねる。右上から光が差し、左側と、下へ行くほど陰になる。
+ * 弁当の影（.bento）も同じ向きに落としている。
+ * 中身の長さが変わっても光の当たり方が変わらないよう、縦の位置は px で決めている。
  */
 .sunlit {
   background-image:
-    radial-gradient(ellipse 95% 46% at 92% 0%, rgb(255 226 178 / 0.3), transparent 72%),
-    radial-gradient(ellipse 120% 55% at 0% 100%, rgb(48 20 4 / 0.5), transparent 72%);
+    radial-gradient(ellipse 95% 340px at 92% 0, rgb(255 226 178 / 0.3), transparent 72%),
+    linear-gradient(to right, rgb(48 20 4 / 0.24), transparent 62%),
+    linear-gradient(to bottom, transparent 260px, rgb(40 16 3 / 0.4) 980px);
   /* 木目の上でも文字の輪郭がぼやけないように、ごく薄い影を敷く */
   text-shadow: 0 1px 2px rgb(52 22 4 / 0.35);
 }
@@ -37,7 +40,7 @@
   filter: drop-shadow(-2px 4px 3px rgb(38 14 2 / 0.5)) drop-shadow(-12px 20px 22px rgb(38 14 2 / 0.42));
 }
 
-/* 木目の帯（途中と最後のボタンの場所）。紙の面に挟まれるので少し暗くし、上下の紙から落ちる影を内側に入れる */
+/* 木目の帯（最後のボタンの場所）。紙の面に挟まれるので少し暗くし、上下の紙から落ちる影を内側に入れる */
 .band {
   background-image: linear-gradient(rgb(64 28 6 / 0.06), rgb(64 28 6 / 0.06));
   box-shadow:
@@ -66,30 +69,48 @@
   font-size: 1rem;
 }
 
+/* 小さな見出し（実例の「この日のお品書き」）。横に細い線を引いて使う */
+.label {
+  font-family: inherit;
+  font-weight: 400;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  letter-spacing: 0.3em;
+}
+
+/* 縦書き（実例の見出しと、写真に添える文） */
+.vertical {
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+}
+
+/* 実例の見出し（縦書き）。サイト共通の h2 の指定を明朝体で上書きする（.heading と同じ理由） */
+.verticalHeading {
+  composes: vertical;
+  font-family: inherit;
+  font-weight: 400;
+  font-size: 1.125rem;
+  line-height: 1;
+  letter-spacing: 0.5em;
+}
+
 /*
  * お品書き（縦書き）。お弁当に掛ける紙と同じ、右から左へ 1 品 1 行で並べる。
- * 品数（--menu-lines。コンポーネントから渡す）が増えても紙の幅に収まるように、
- * 文字の大きさを「紙の幅 ÷ 行数」から決めている。上限は本文と同じ 15px。
+ * 品数（--menu-lines。コンポーネントから渡す）が増えても幅に収まるように、
+ * 文字の大きさを「枠の幅 ÷ 行数」から決めている。上限は本文と同じ 15px。
  */
-.menuPaper {
+.menuFrame {
   container-type: inline-size;
   display: flex;
   justify-content: center;
-  background-color: #fffdf8;
-  box-shadow:
-    0 1px 2px rgb(61 42 26 / 0.12),
-    0 10px 24px -8px rgb(61 42 26 / 0.22);
 }
 
 .menu {
-  writing-mode: vertical-rl;
-  white-space: nowrap;
-  --menu-line-height: 1.6;
-  /* cqw（紙の幅）が使えないブラウザ向けに、画面の幅から決める。使えるブラウザは次の行が有効になる */
-  font-size: min(0.9375rem, (100vw - 4rem) / (var(--menu-lines) * var(--menu-line-height)));
-  font-size: min(0.9375rem, 91cqw / (var(--menu-lines) * var(--menu-line-height)));
+  composes: vertical;
+  --menu-line-height: 1.7;
+  /* cqw（枠の幅）が使えないブラウザ向けに、画面の幅から決める。使えるブラウザは次の行が有効になる */
+  font-size: min(0.9375rem, (100vw - 3rem) / (var(--menu-lines) * var(--menu-line-height)));
+  font-size: min(0.9375rem, 100cqw / (var(--menu-lines) * var(--menu-line-height)));
   line-height: var(--menu-line-height);
   letter-spacing: 0.12em;
-  /* 縦書きなので inline が上下。上をやや広く取る */
-  padding-inline: 2.1em 1.9em;
 }
