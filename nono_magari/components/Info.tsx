@@ -28,6 +28,20 @@ export function Info({ info }: { info: ShopInfo }) {
             <p className="mt-3 font-mincho text-[1.75rem] leading-[1.5] tracking-[0.08em] text-ink md:text-[2.25rem]">
               <NextOpen>{info.nextOpen}</NextOpen>
             </p>
+            {info.nextOpenNote && (
+              <p className="mt-4 text-[13px] leading-[2] tracking-[0.04em]">
+                {info.nextOpenNote.before}
+                <a
+                  href={site.instagram.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="border-b border-line pb-0.5 text-ink transition-colors duration-300 hover:border-ink"
+                >
+                  {info.nextOpenNote.link}
+                </a>
+                {info.nextOpenNote.after}
+              </p>
+            )}
           </div>
 
           <ul className="list-none pl-0 font-mincho text-base tracking-[0.06em] text-ink">
@@ -61,7 +75,7 @@ export function Info({ info }: { info: ShopInfo }) {
 }
 
 /**
- * 次回営業日。「未定（Instagram でお知らせします）」のように（…）が付くときは、
+ * 次回営業日。「未定（春ごろを予定）」のように（…）が付くときは、
  * そこだけ本文の大きさに落として、日付（や「未定」）が大きく読めるようにする。
  */
 function NextOpen({ children }: { children: string }) {

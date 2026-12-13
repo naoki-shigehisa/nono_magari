@@ -59,7 +59,7 @@ lib/
 
 ### 次回の営業日や営業時間を変える
 
-`content/morning.ts` または `content/night.ts` の `info` を編集します。次回の営業日は `nextOpen`（「NEXT OPEN」の下に大きく出ます）、営業時間や住所は `lines` です。
+`content/morning.ts` または `content/night.ts` の `info` を編集します。次回の営業日は `nextOpen`（「NEXT OPEN」の下に大きく出ます）、その下に小さく添える Instagram への案内は `nextOpenNote`（省略可。`link` のところが Instagram へのリンクになります）、営業時間や住所は `lines` です。
 
 ### 過去メニューを追加する
 
@@ -110,8 +110,8 @@ Instagram 広告の誘導先。トップや `/works` とは別の見た目（木
   - `bento.webp` … ファーストビューの弁当。**背景を透明に切り抜いた画像**で、木目の上に影を付けて置いている。差し替えたら `content/catering.ts` の `heroImage` の縦横も直す。
   - `wood.webp` … 背景の木目。繰り返しても継ぎ目が出ないように加工してある（上下・左右の端がつながる）。差し替えるときも、端がつながる画像にする。
   - `og.jpg` … SNS にリンクを貼ったときの画像（1200×630）。透明な画像は使えないので、木目に弁当を置いた 1 枚を別に持っている。弁当の写真を替えたら、これも作り直す。
-  - `delivery-*.webp` … 「お届けの実例」の写真。
-- 「お届けの実例」の文・写真・お品書きは `content/catering.ts` の `example`。木目を使うのはファーストビューだけで、実例から下は生成りの面。実例は写真を左右にずらして置き、見出し・2 枚目の写真に添える文・お品書きは縦書き。お品書きは 1 品 1 行で、品数が増えても幅に収まるように文字の大きさが自動で決まる。
+  - `delivery-*.webp` … 「お届け実績」の写真。
+- 「お届け実績」の文・写真・お品書きは `content/catering.ts` の `example`。木目を使うのはファーストビューだけで、実例から下は生成りの面。実例は写真を左右にずらして置き、見出し・2 枚目の写真に添える文・お品書きは縦書き。お品書きは 1 品 1 行で、品数が増えても幅に収まるように文字の大きさが自動で決まる。
 - 計測は `lib/analytics.ts` にまとめている。GA4 はサイト全体（`app/layout.tsx` → `components/GoogleAnalytics.tsx`）、Meta ピクセルは `/catering` 以下だけ（`components/catering/MetaPixel.tsx`）。ID は環境変数で渡し、未設定ならタグを読み込まない。`next dev` では、送るはずだったイベントがコンソールに `[analytics]` 付きで出る。
 
   ```
