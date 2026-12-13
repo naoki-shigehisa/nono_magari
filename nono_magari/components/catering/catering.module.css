@@ -21,16 +21,13 @@
 }
 
 /*
- * 日の当たった天板（ファーストビュー〜お届けの実例、送信完了ページ）。木目（.wood）の上に、
- * 広告と同じ向きの光と陰を重ねる。右上から光が差し、左側と、下へ行くほど陰になる。
- * 弁当の影（.bento）も同じ向きに落としている。
- * 中身の長さが変わっても光の当たり方が変わらないよう、縦の位置は px で決めている。
+ * 日の当たった天板（ファーストビューと送信完了ページ）。木目（.wood）の上に、広告と同じ向きの
+ * 光と陰を重ねる。右上から光が差し、左下が陰になる。弁当の影（.bento）も同じ向きに落としている。
  */
 .sunlit {
   background-image:
-    radial-gradient(ellipse 95% 340px at 92% 0, rgb(255 226 178 / 0.3), transparent 72%),
-    linear-gradient(to right, rgb(48 20 4 / 0.24), transparent 62%),
-    linear-gradient(to bottom, transparent 260px, rgb(40 16 3 / 0.4) 980px);
+    radial-gradient(ellipse 95% 46% at 92% 0%, rgb(255 226 178 / 0.3), transparent 72%),
+    radial-gradient(ellipse 120% 55% at 0% 100%, rgb(48 20 4 / 0.5), transparent 72%);
   /* 木目の上でも文字の輪郭がぼやけないように、ごく薄い影を敷く */
   text-shadow: 0 1px 2px rgb(52 22 4 / 0.35);
 }
@@ -38,15 +35,6 @@
 /* 切り抜いた弁当の影。1 つ目が箱のきわの濃い影、2 つ目が左下へ落ちるやわらかい影 */
 .bento {
   filter: drop-shadow(-2px 4px 3px rgb(38 14 2 / 0.5)) drop-shadow(-12px 20px 22px rgb(38 14 2 / 0.42));
-}
-
-/* 木目の帯（最後のボタンの場所）。紙の面に挟まれるので少し暗くし、上下の紙から落ちる影を内側に入れる */
-.band {
-  background-image: linear-gradient(rgb(64 28 6 / 0.06), rgb(64 28 6 / 0.06));
-  box-shadow:
-    inset 0 12px 14px -12px rgb(38 14 2 / 0.6),
-    inset 0 -12px 14px -12px rgb(38 14 2 / 0.6);
-  text-shadow: 0 1px 2px rgb(52 22 4 / 0.35);
 }
 
 /*

@@ -5,13 +5,33 @@ import { rememberFormPosition, track, type ContactMethod, type CtaPosition } fro
 
 /** 押しやすい高さ（44px 以上）を確保した共通の形 */
 const BASE =
-  "inline-flex items-center justify-center gap-1.5 min-h-[3.25rem] px-2 min-[360px]:px-3 rounded-full tracking-[0.04em] min-[360px]:tracking-[0.08em] whitespace-nowrap [text-shadow:none] transition-opacity hover:opacity-85 active:opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current";
+  "inline-flex items-center justify-center gap-1.5 min-h-[3.25rem] px-2 min-[360px]:px-3 rounded-full tracking-[0.04em] min-[360px]:tracking-[0.08em] whitespace-nowrap [text-shadow:none] transition-opacity hover:opacity-85 active:opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
 
-/** 塗りのボタン（主）。木目の上で浮いて見えるよう、下に影を落とす */
-const FILLED =
-  "bg-[#fbf7ea] text-[#4a2810] text-[clamp(0.8125rem,3.9vw,0.9375rem)] font-bold shadow-[0_8px_18px_-6px_rgba(38,14,2,0.6)]";
-/** 細線の角丸（CR のボタンと同じ形）。木目が透けすぎないよう、薄く色を敷く */
-const OUTLINE = "border border-current bg-[#3a1804]/20 text-[clamp(0.8125rem,3.7vw,0.875rem)]";
+/**
+ * ボタンを置く面。wood: 木目や焦げ茶の上（ファーストビュー・固定ボタン・フォームのページ）、
+ * paper: 生成りの面の上（本文）。面に合わせて、色を反転させる。
+ */
+export type CtaTone = "wood" | "paper";
+
+/** キーボードで選んだときの枠。生成りの面では、塗りのボタンの文字色（生成り）だと見えないので焦げ茶にする */
+const FOCUS_RING: Record<CtaTone, string> = {
+  wood: "focus-visible:ring-current",
+  paper: "focus-visible:ring-[#5a2f12] focus-visible:ring-offset-[#f6f1e6]",
+};
+
+/** 塗りのボタン（主）。面から浮いて見えるよう、下に影を落とす */
+const FILLED: Record<CtaTone, string> = {
+  wood: "bg-[#fbf7ea] text-[#4a2810] shadow-[0_8px_18px_-6px_rgba(38,14,2,0.6)]",
+  paper: "bg-[#5a2f12] text-[#fbf7ea] shadow-[0_8px_18px_-8px_rgba(61,42,26,0.55)]",
+};
+const FILLED_TEXT = "text-[clamp(0.8125rem,3.9vw,0.9375rem)] font-bold";
+
+/** 細線の角丸（CR のボタンと同じ形）。木目の上では、木目が透けすぎないよう薄く色を敷く */
+const OUTLINE: Record<CtaTone, string> = {
+  wood: "border border-current bg-[#3a1804]/20",
+  paper: "border border-[#5a2f12]/70 text-[#5a2f12]",
+};
+const OUTLINE_TEXT = "text-[clamp(0.8125rem,3.7vw,0.875rem)]";
 
 /** 外部リンクへ移る前に、イベントの送信を待つ時間（ミリ秒） */
 const NAVIGATE_DELAY_MS = 150;
@@ -58,18 +78,20 @@ function trackThenNavigate(method: ContactMethod, position: CtaPosition) {
 
 type CtaProps = {
   position: CtaPosition;
+  /** ボタンを置く面。省略すると wood */
+  tone?: CtaTone;
   className?: string;
   children?: ReactNode;
 };
 
 /** 「フォームでお見積り」。計測は /catering/apply を開いたときに行う */
-export function FormCta({ position, className = "", children }: CtaProps) {
+export function FormCta({ position, tone = "wood", className = "", children }: CtaProps) {
   return (
     // タグが読み込み時にページ表示を送るので、ページ間はふつうのリンクで読み込み直す
     <a
       href={catering.paths.apply}
       onClick={() => rememberFormPosition(position)}
-      className={`${BASE} ${FILLED} ${className}`}
+      className={`${BASE} ${FOCUS_RING[tone]} ${FILLED[tone]} ${FILLED_TEXT} ${className}`}
     >
       {children ?? catering.cta.form}
     </a>
@@ -77,13 +99,13 @@ export function FormCta({ position, className = "", children }: CtaProps) {
 }
 
 /** 「DMで相談」。Instagram の DM を直接開く */
-export function DmCta({ position, className = "", children }: CtaProps) {
+export function DmCta({ position, tone = "wood", className = "", children }: CtaProps) {
   return (
     <a
       href={catering.dmUrl}
       rel="noopener noreferrer"
       onClick={trackThenNavigate("instagram_dm", position)}
-      className={`${BASE} ${OUTLINE} ${className}`}
+      className={`${BASE} ${FOCUS_RING[tone]} ${OUTLINE[tone]} ${OUTLINE_TEXT} ${className}`}
     >
       <span>{children ?? catering.cta.dm}</span>
       <PaperPlane />
@@ -135,11 +157,11 @@ export const CTA_PAIR_ATTR = "data-cta-pair";
  * フォームと DM のボタンを横に並べる。主ボタンを広めにする。
  * 幅 320px の画面でも 1 段に収まるよう、ボタンの文字と余白は画面の幅に合わせて少し詰まる。
  */
-export function CtaPair({ position }: { position: CtaPosition }) {
+export function CtaPair({ position, tone }: { position: CtaPosition; tone?: CtaTone }) {
   return (
     <div {...{ [CTA_PAIR_ATTR]: position }} className="flex flex-wrap gap-2 min-[360px]:gap-3">
-      <FormCta position={position} className="flex-[1.5_1_auto]" />
-      <DmCta position={position} className="flex-[1_1_auto]" />
+      <FormCta position={position} tone={tone} className="flex-[1.5_1_auto]" />
+      <DmCta position={position} tone={tone} className="flex-[1_1_auto]" />
     </div>
   );
 }

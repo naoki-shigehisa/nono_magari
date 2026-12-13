@@ -41,12 +41,12 @@ function Chunks({ chunks }: { chunks: readonly string[] }) {
 
 /**
  * ファーストビュー。広告のクリエイティブ（CR）と同じ順番・同じ文言で、
- * 見た目も CR に合わせて、木の天板に弁当を置いている（木目に重ねる光と陰は、呼び出し側の .sunlit）。
+ * 見た目も CR に合わせて、木の天板に弁当を置いている。木目を使うのはここだけ。
  */
 function Hero() {
   const { hero, heroImage } = catering;
   return (
-    <section className="pb-10">
+    <section className={`${css.sunlit} pb-10`}>
       <CateringHeader />
       <div className={`${COLUMN} text-center`}>
         {/* 1 行目（9 文字）が狭い画面でも折り返さないよう、文字の大きさを画面の幅に合わせる */}
@@ -116,11 +116,13 @@ function Hero() {
   );
 }
 
-/** 木目の上に置く写真。紙焼きを天板に置いたように、下へ影を落とす */
-const PRINT_SHADOW = "shadow-[0_20px_36px_-16px_rgba(20,8,0,0.8)]";
+/** 実例の写真。紙の面からわずかに浮いて見えるよう、下へ薄く影を落とす */
+const PRINT_SHADOW = "shadow-[0_18px_32px_-18px_rgba(61,42,26,0.55)]";
+/** 細い線の色（本文の文字色を薄くしたもの） */
+const HAIRLINE = "bg-[#3d2a1a]/25";
 
 /**
- * お届けの実例。ファーストビューと同じ木目の上で続ける。
+ * お届けの実例。
  * 売り込みの見せ方（大きな数字・太字の呼びかけ）はせず、写真を左右にずらして置き、
  * 見出し・写真に添える文・お品書きを縦書きにして、静かに見せる。
  */
@@ -130,12 +132,12 @@ function Example() {
   const { menu, cta } = example;
   return (
     // 写真を画面の端まで寄せるので、左右の余白は中の要素ごとに付ける
-    <section className="mx-auto w-full max-w-[520px] pt-20 pb-16">
+    <section className="mx-auto w-full max-w-[520px] pt-16 pb-16">
       {/* 1 枚目は左端から。右の余白に見出しを縦書きで置く */}
       <div className="grid grid-cols-[1fr_22%] items-start">
         <div className="order-2 flex flex-col items-center gap-5 pt-1">
           <h2 className={css.verticalHeading}>{example.title}</h2>
-          <span aria-hidden="true" className="h-14 w-px bg-current opacity-40" />
+          <span aria-hidden="true" className={`h-14 w-px ${HAIRLINE}`} />
         </div>
         <Image
           src={main.src}
@@ -152,7 +154,7 @@ function Example() {
         <p className="text-[1.1875rem] leading-[2] tracking-[0.14em]">
           <Lines lines={example.lead} />
         </p>
-        <p className="mt-2 text-[0.8125rem] leading-[2] tracking-[0.12em] opacity-85">
+        <p className="mt-2 text-[0.8125rem] leading-[2] tracking-[0.12em] opacity-80">
           <Lines lines={example.text} />
         </p>
       </div>
@@ -160,7 +162,7 @@ function Example() {
       {/* 2 枚目は右端まで。左の余白に、添える文を縦書きで置く */}
       <figure className="mt-14 grid grid-cols-[28%_1fr] items-end">
         <figcaption
-          className={`${css.vertical} justify-self-center text-[0.8125rem] leading-[2.1] tracking-[0.18em]`}
+          className={`${css.vertical} justify-self-center text-[clamp(0.6875rem,3.3vw,0.8125rem)] leading-[2.1] tracking-[0.18em]`}
         >
           <Lines lines={sub.caption} />
         </figcaption>
@@ -178,7 +180,7 @@ function Example() {
       <div className="mt-16 px-6">
         <h3 className={`${css.label} flex items-center gap-4`}>
           {menu.title}
-          <span aria-hidden="true" className="h-px flex-1 bg-current opacity-40" />
+          <span aria-hidden="true" className={`h-px flex-1 ${HAIRLINE}`} />
         </h3>
         {/* 文字の列より少し広げて、品数が多くても文字を大きく保つ */}
         <div className={`${css.menuFrame} -mx-2 mt-7`}>
@@ -188,7 +190,7 @@ function Example() {
             ))}
           </ul>
         </div>
-        <p className="mt-7 border-t border-current/40 pt-4 text-right text-xs tracking-[0.1em] opacity-80">
+        <p className="mt-7 border-t border-[#3d2a1a]/25 pt-4 text-right text-xs tracking-[0.1em] opacity-75">
           <Chunks chunks={menu.note} />
         </p>
       </div>
@@ -199,7 +201,7 @@ function Example() {
           <Lines lines={cta.lines} />
         </p>
         <div className="mt-6">
-          <CtaPair position="example" />
+          <CtaPair position="example" tone="paper" />
         </div>
         <p className="mt-4 text-[0.6875rem] leading-[1.7] tracking-[0.04em]">
           <Chunks chunks={cta.note} />
@@ -212,7 +214,7 @@ function Example() {
 function About() {
   const { about } = catering;
   return (
-    <section className={`${COLUMN} py-16`}>
+    <section className={`${COLUMN} py-16 border-t border-[#3d2a1a]/10`}>
       <h2 className={css.heading}>{about.title}</h2>
       <p className="mt-8 text-[0.9375rem] leading-[2.1] tracking-[0.08em] text-center">
         <Lines lines={about.lines} />
@@ -348,7 +350,7 @@ function Nono() {
   );
 }
 
-/** 紙の色の面（本文）。木目の上に紙を敷いた見え方にする */
+/** 生成りの面（本文） */
 const PAPER = "bg-[#f6f1e6] text-[#3d2a1a]";
 
 /** 弁当ケータリングの LP 本体（/catering） */
@@ -357,30 +359,26 @@ export function CateringLp() {
   return (
     <>
       <main>
-        {/* ファーストビューから実例までは、同じ木目の上で続ける */}
-        <div className={css.sunlit}>
-          <Hero />
-          <Example />
-        </div>
+        <Hero />
 
+        {/* 木目はファーストビューだけ。ここから下は生成りの面で続ける */}
         <div className={PAPER}>
+          <Example />
           <About />
           <Order />
           <Flow />
           <Nono />
-        </div>
 
-        <section className={`${css.band} py-14`}>
-          <div className={`${COLUMN} text-center`}>
-            <p className="text-xl font-bold leading-[1.7] tracking-[0.2em] [text-indent:0.2em]">
+          <section className={`${COLUMN} py-16 border-t border-[#3d2a1a]/10 text-center`}>
+            <p className="text-xl leading-[1.8] tracking-[0.2em] [text-indent:0.2em]">
               <Lines lines={hero.heading} />
             </p>
             <div className="mt-8">
-              <CtaPair position="bottom" />
+              <CtaPair position="bottom" tone="paper" />
               <CtaNotes className="mt-4" />
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
       </main>
 
       {/* 固定ボタンに隠れないよう、スマホでは下に余白を足す */}
