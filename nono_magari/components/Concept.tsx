@@ -3,7 +3,7 @@ import type { ConceptSection } from "@/content";
 
 type Props = {
   section: ConceptSection;
-  /** 写真を右に寄せて小さめに置く（2 つ目のセクション）。既定は左いっぱいに大きく */
+  /** 写真を右、文章を左に置く（偶数番目のセクション）。既定は写真が左。写真の大きさは変わらない */
   flip?: boolean;
 };
 
@@ -14,30 +14,26 @@ function splitTitle(title: string): string[] {
 }
 
 /**
- * 写真の幅。切り抜かずに元の縦横比で見せるので、縦長・横長それぞれに合う幅を持つ。
- * 1 つ目は画面の左端から大きく、2 つ目は右に寄せて一回り小さく置き、同じ形の繰り返しにしない。
+ * 写真の枠。どのセクションでも同じ大きさ・同じ縦横比に揃え、左右の置き場所だけを入れ替える。
+ * 縦長の写真は 4:5、横長の写真は 3:2 の枠に入れ、枠からはみ出す分は端が少しだけ切れる。
  */
-const FIGURE = {
-  lead: {
-    portrait: { box: "w-[84%] md:w-[46%] md:max-w-[760px]", sizes: "(min-width: 768px) 46vw, 84vw" },
-    landscape: { box: "w-[92%] md:w-[58%] md:max-w-[1000px]", sizes: "(min-width: 768px) 58vw, 92vw" },
+const FRAME = {
+  portrait: {
+    box: "w-[80%] md:w-[40%] md:max-w-[720px]",
+    ratio: "aspect-[4/5]",
+    sizes: "(min-width: 768px) 40vw, 80vw",
   },
-  flip: {
-    portrait: {
-      box: "ml-auto w-[68%] md:mr-[8%] md:w-[34%] md:max-w-[520px]",
-      sizes: "(min-width: 768px) 34vw, 68vw",
-    },
-    landscape: {
-      box: "ml-auto w-[88%] md:mr-[6%] md:w-[46%] md:max-w-[760px]",
-      sizes: "(min-width: 768px) 46vw, 88vw",
-    },
+  landscape: {
+    box: "w-[92%] md:w-[58%] md:max-w-[1000px]",
+    ratio: "aspect-[3/2]",
+    sizes: "(min-width: 768px) 58vw, 92vw",
   },
 } as const;
 
 /** 写真と、縦書きの見出し + 本文。ロゴと同じ縦組みで、行の長さの違いをそのまま余白にする */
 export function Concept({ section, flip = false }: Props) {
   const { image } = section;
-  const figure = FIGURE[flip ? "flip" : "lead"][image.height > image.width ? "portrait" : "landscape"];
+  const frame = FRAME[image.height > image.width ? "portrait" : "landscape"];
 
   return (
     <section
@@ -45,14 +41,15 @@ export function Concept({ section, flip = false }: Props) {
         flip ? "md:flex-row-reverse" : "md:flex-row"
       }`}
     >
-      <figure className={`reveal shrink-0 ${figure.box}`}>
+      {/* 写真は画面の端まで。左右を入れ替えるときは、スマホでも右端に寄せる */}
+      <figure className={`reveal shrink-0 ${frame.box} ${flip ? "ml-auto md:ml-0" : ""}`}>
         <Image
           src={image.src}
           alt={image.alt}
           width={image.width}
           height={image.height}
-          sizes={figure.sizes}
-          className="h-auto w-full"
+          sizes={frame.sizes}
+          className={`h-auto w-full object-cover ${frame.ratio}`}
         />
       </figure>
 

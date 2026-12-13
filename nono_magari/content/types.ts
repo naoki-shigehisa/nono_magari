@@ -32,6 +32,7 @@ export type ConceptSection = {
   title: string;
   /** 1 要素 = 1 行。縦書きでは 1 行が 1 列になり、折り返さない */
   lines: string[];
+  /** どのセクションでも同じ大きさの枠（縦長は 4:5、横長は 3:2）に揃えて表示する。枠に合わない分は端が少し切れる */
   image: Photo;
 };
 
