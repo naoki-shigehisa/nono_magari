@@ -75,7 +75,7 @@ export function Info({ info }: { info: ShopInfo }) {
 }
 
 /**
- * 次回営業日。「未定（Instagram でお知らせします）」のように（…）が付くときは、
+ * 次回営業日。「未定（春ごろを予定）」のように（…）が付くときは、
  * そこだけ本文の大きさに落として、日付（や「未定」）が大きく読めるようにする。
  */
 function NextOpen({ children }: { children: string }) {
