@@ -279,7 +279,7 @@ export const morning: ModeContent = {
     name: "野々",
     description: [
       "不定期で間借り営業をしている、和食の朝ごはん屋です。",
-      "2025年に西荻窪の okatte にしおぎ ではじまり、いまは鷺ノ宮・都立家政の MITATE と西荻窪の 間（あわい） にて。",
+      "2025年に西荻窪の okatte にしおぎ ではじまり、鷺ノ宮・都立家政の MITATE を経て、いまは西荻窪の 間（あわい） にて。",
     ],
     nextOpen: "2027年1月9日",
     lines: [
