@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fragment } from "react";
 import { CateringHeader } from "@/components/catering/CateringHeader";
 import { PageTracker } from "@/components/catering/PageTracker";
+import { ReturnLink } from "@/components/catering/ReturnLink";
 import { site } from "@/content";
 import { catering } from "@/content/catering";
 import css from "@/components/catering/catering.module.css";
@@ -48,12 +49,9 @@ export default function Page() {
         >
           Instagram {site.instagram.handle}
         </a>
-        <a
-          href={catering.paths.lp}
-          className="mt-4 inline-flex min-h-11 items-center px-3 text-[0.8125rem] tracking-[0.08em] underline underline-offset-4 decoration-current/40"
-        >
+        <ReturnLink className="mt-4 inline-flex min-h-11 items-center px-3 text-[0.8125rem] tracking-[0.08em] underline underline-offset-4 decoration-current/40">
           {thanks.back}
-        </a>
+        </ReturnLink>
       </div>
     </main>
   );

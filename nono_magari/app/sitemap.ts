@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/content";
+import { eventsPage, site } from "@/content";
+import { delivery } from "@/content/delivery";
 
-/** トップと実績ページ。/sitemap.xml として配信される */
+/** トップ / Delivery（お弁当のケータリング・デリバリー）/ Events（出店・イベント）。/sitemap.xml として配信される */
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
@@ -11,7 +12,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
-      url: `${site.url}/works`,
+      url: `${site.url}${delivery.path}`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${site.url}${eventsPage.path}`,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.6,

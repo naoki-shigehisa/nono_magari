@@ -3,6 +3,7 @@ import { Noto_Sans_JP, Shippori_Mincho } from "next/font/google";
 import "./globals.css";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { content, site } from "@/content";
+import { RESTAURANT_ID, WEBSITE_ID, absoluteUrl as absolute, jsonLdScript } from "@/lib/seo";
 
 /** ゴシック。補足やラベル、店舗情報などの小さな文字に使う */
 const notoSans = Noto_Sans_JP({
@@ -58,9 +59,6 @@ export const metadata: Metadata = {
   },
 };
 
-/** ページの写真を構造化データ用に絶対 URL にする */
-const absolute = (path: string) => new URL(path, site.url).toString();
-
 /**
  * schema.org の構造化データ。
  * 朝ごはん屋「野々」を Restaurant、夜の「野々酒場」をその department として表現する。
@@ -71,7 +69,7 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": `${site.url}/#website`,
+      "@id": WEBSITE_ID,
       url: site.url,
       name: site.name,
       description: site.description,
@@ -79,7 +77,7 @@ const jsonLd = {
     },
     {
       "@type": "Restaurant",
-      "@id": `${site.url}/#restaurant`,
+      "@id": RESTAURANT_ID,
       name: site.name,
       alternateName: [`${site.name} 間借り朝ごはん`, "nono_magari"],
       description: site.description,
@@ -125,10 +123,7 @@ export default function RootLayout({
       >
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            // "<" を < にして、文中に </script> が現れても壊れないようにする
-            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-          }}
+          dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
         />
         {children}
         <GoogleAnalytics />

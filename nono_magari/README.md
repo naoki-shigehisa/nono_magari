@@ -1,6 +1,6 @@
 # nono_magari
 
-朝ごはん屋「野々」と「野々酒場」のサイト。[Next.js](https://nextjs.org)（App Router）+ Tailwind CSS で構成された 1 ページ構成の静的サイトです。
+朝ごはん屋「野々」と「野々酒場」のサイト。[Next.js](https://nextjs.org)（App Router）+ Tailwind CSS で構成された静的サイトです。トップ（朝 / 夜）のほかに、出店・イベントの記録（`/events`）、お弁当のケータリング・デリバリー（`/delivery`）、広告の誘導先の LP（`/catering`）があります。
 
 ## 開発
 
@@ -17,34 +17,47 @@ npm run build
 
 ```
 app/           ルーティングとグローバル設定（Next.js の規約に従う場所）
-  layout.tsx     フォント、メタデータ、構造化データ
-  page.tsx       トップページの入口。<Home /> を描画するだけ
-  works/page.tsx 実績ページ（/works）の入口。<Works /> を描画するだけ
-  sitemap.ts     /sitemap.xml（検索エンジン向け）
-  robots.ts      /robots.txt（検索エンジン向け）
-  globals.css    Tailwind の読み込み、色（朝・夜）の CSS 変数、縦書きや動きの指定
+  layout.tsx       フォント、メタデータ、構造化データ
+  page.tsx         トップページの入口。<Home /> を描画するだけ
+  events/page.tsx  出店・イベントのページ（/events）の入口。メタデータと <Events />
+  delivery/page.tsx お弁当のケータリング・デリバリーのページ（/delivery）の入口。メタデータ・構造化データと <Delivery />
+  sitemap.ts       /sitemap.xml（検索エンジン向け）
+  robots.ts        /robots.txt（検索エンジン向け）
+  globals.css      Tailwind の読み込み、色（朝・夜）の CSS 変数、縦書きや動きの指定
 
 components/    画面を構成するコンポーネント（セクション単位）
   Home.tsx       Morning / Night の状態を持ち、各セクションを並べる
   Hero.tsx       ロゴと Morning / Night 切替
-  Concept.tsx    写真と、縦書きの見出し + 本文のセクション
+  Concept.tsx    写真と、縦書きの見出し + 本文のセクション（縦書きの部分は VerticalCopy として他のページでも使う）
   PastMenus.tsx  過去メニュー（日付の一覧から 1 回分ずつ、お品書きのように表示）
   MenuList.tsx   小見出し付きの品目リスト
   Info.tsx       店舗情報（次回営業日 / 営業時間 / 住所）
-  Works.tsx      実績ページ本体（Morning の配色で固定）
   InstagramCta.tsx
-  Footer.tsx     コピーライトと実績ページへのリンク
+  Footer.tsx     ロゴ、ほかのページへのリンク（罫で区切った行）、コピーライト。トップ / Events / Delivery で共通
+
+  Events.tsx     出店・イベントのページ本体（Morning の配色で固定）
+  Delivery.tsx   お弁当のケータリング・デリバリーのページ本体（同上）
+  SiteHeader.tsx トップ以外のページの頭。真ん中にロゴ、左右に Events / Delivery
+  LogoMark.tsx   小さく置くロゴ（ロゴ画像の文字の部分だけを切り抜く）
+  Section.tsx    ページの名前（PageTitle）、「左に見出し・右に中身」のセクション（Section）、罫で区切った行（Rows / Row）
+  WorkEntry.tsx  実績 1 件。写真を画面の端から置き、横に概要・数字・メニューを並べる（Events と Delivery で共通）
+  DoorLink.tsx   罫で区切った 1 行ぶんの大きなリンク（ご相談・お見積もりの入口）
+  Arrow.tsx      リンクに添える細い矢印
+  delivery/DeliveryCta.tsx  /delivery のボタンと入口（押した数を計測するので、ここだけクライアント側で動く）
 
 content/       文言・データ。日々の更新はここだけで済むようにしている
   site.ts        店名、説明文、キーワード、Instagram、住所、アクセスなどサイト全体の情報
   morning.ts     朝ごはん: コンセプト文、店舗情報、過去メニュー
   night.ts       酒場: 同上
-  works.ts       出店・イベントなどの実績
+  events.ts      出店・イベントのページの文言と、実績
+  delivery.ts    お弁当のケータリング・デリバリーのページの文言・検索向けの設定と、お届けの実績
+  catering.ts    お弁当の価格・条件・フォームの URL と、LP（/catering）の文言
   types.ts       上記の型定義
   index.ts       まとめて export
 
 lib/
   layout.ts      セクション共通の幅と左右余白
+  seo.ts         構造化データの小さな道具（絶対 URL、パンくず）
 ```
 
 ### 方針
@@ -79,9 +92,20 @@ lib/
 
 写真は切り抜かずに元の縦横比で表示するので、`width` / `height` に元画像の大きさ（px）を書きます。縦長なら品書きの左に、横長なら品書きの上に置かれます。品名の終わりの `（…）` は、自動で一段小さく表示されます。
 
-### 実績を追加する
+### 出店・イベントの実績を追加する（/events）
 
-`content/works.ts` の `works` 配列の先頭に 1 件追加します（新しい順）。写真は `public/works/` に置き、`images` の 1 枚目が左側に大きく、2 枚目以降がその下に全幅で表示されます。
+`content/events.ts` の `events` 配列の先頭に 1 件追加します（新しい順）。写真は `public/events/` に置きます。
+
+- `images` の 1 枚目は、画面の端から大きく置かれます（1 件ごとに左・右が入れ替わります）。
+- 2 枚目以降は、横長ならその下に本文の幅いっぱいで、縦長・正方形なら 1 枚目と反対の端に寄せて置かれます。縦長・正方形の写真には `caption`（1 要素 = 1 行）を付けると、写真の横に縦書きで添えられます。
+- `menu` は、値段付きの一覧（既定）か、`layout: "oshinagaki"` で縦書きのお品書きになります。
+- ページの頭の文（縦書き）や、終わりの「出店のご相談」の文は、同じファイルの `eventsPage` にあります。
+
+以前の URL（`/works`）は、`next.config.ts` で `/events` へ転送しています。
+
+### お弁当のお届けの実績を追加する（/delivery）
+
+`content/delivery.ts` の `deliveries` 配列の先頭に 1 件追加します（新しい順）。形は出店・イベントの実績と同じです。日付（`date`）やお届け先（`place`）は、載せられるときだけ書きます。写真は `public/catering/` に置きます。
 
 ### コンセプト文を変える
 
@@ -95,9 +119,21 @@ lib/
 
 `app/globals.css` の CSS 変数を編集します。`:root` が朝、`:root[data-mode="night"]` が夜です。色を足すときは、同じファイルの `@property` と `@theme` にも足してください（朝夜の切替でゆっくり移り変わるようになります）。
 
+## お弁当のケータリング・デリバリーのページ（/delivery）
+
+検索から来る人に向けた、お弁当のページ。トップや `/events` と同じ見た目（白い紙・明朝・縦書き・細い罫）で、お届けの実績、お弁当のこと、お届けエリア、価格とご注文、ご注文の流れ、よくあるご質問、お見積もり・ご注文の入口を 1 ページに並べています。広告の誘導先（`/catering`）とは別のページです。
+
+- **文言とお届けの実績は `content/delivery.ts`。** 価格・ご注文の条件・キャンセル料・ご注文の流れ・ご飯の種類・フォームの URL は `content/catering.ts` のものをそのまま表示しているので、値段や条件を変えるときは `catering.ts` だけ直せば両方のページが変わります（「よくあるご質問」の答えも、そこから組み立てています）。
+- **検索向けの設定** は `content/delivery.ts` の `meta`（タイトル・説明文・キーワード）と `wards`（お届けの中心にしている区）。ページの見出し（h1）は `hero.heading` です。
+  - 構造化データは `app/delivery/page.tsx`。お弁当のケータリング・デリバリーを `Service`（提供する店・お届けの区・1 人あたりの通常価格・最少の注文数）として表し、パンくず（`BreadcrumbList`）と、ページに出している文と同じ「よくあるご質問」（`FAQPage`）を添えています。
+  - `/sitemap.xml` に載せています。SNS にリンクを貼ったときの画像は `/catering` と同じ `public/catering/og.jpg` です。
+- **お見積もり・ご注文の入口** は、ファーストビューと「価格とご注文」のボタン、ページの終わりの 3 行（お見積もり / ご注文フォーム / Instagram の DM）。お見積もりは `/catering/apply`（簡易フォーム）へ進みます。`/delivery` から進んだ人は、フォームのページ・送信完了ページの「戻る」が `/delivery` に戻ります（`components/catering/ReturnLink.tsx`）。
+- **計測** は `/catering` と同じ決まり（下の節）で、`position` が `delivery` になります。`/delivery` には Meta ピクセルを読み込んでいないので、ここで押されたぶんは GA4 だけに送られます。
+- ファーストビューの弁当は `public/catering/bento.webp`（背景を透明に切り抜いた画像）を、白い紙の上にそのまま置いています。
+
 ## 弁当ケータリングの LP（/catering）
 
-Instagram 広告の誘導先。トップや `/works` とは別の見た目（木目の背景・生成りの面）で、見た目と Meta ピクセルは `app/catering/layout.tsx` 以下に閉じている（フッターもこの LP の中に持っている）。Tailwind のクラスで書きにくい見た目（木目に重ねる光と陰・弁当の影・縦書きのお品書き）は `components/catering/catering.module.css` にある。
+Instagram 広告の誘導先。トップや `/events`・`/delivery` とは別の見た目（木目の背景・生成りの面）で、見た目と Meta ピクセルは `app/catering/layout.tsx` 以下に閉じている（フッターもこの LP の中に持っている）。Tailwind のクラスで書きにくい見た目（木目に重ねる光と陰・弁当の影・縦書きのお品書き）は `components/catering/catering.module.css` にある。
 
 | パス | 役割 |
 |---|---|
@@ -130,4 +166,4 @@ Instagram 広告の誘導先。トップや `/works` とは別の見た目（木
   未設定なら送らない（転送はする）。`next dev` では GA4 の検証用エンドポイントに送り、結果をコンソールに出す。
 
 - 送信の検知は、フォームの iframe の `load` 2 回目を「送信した」とみなす方法（`components/catering/ApplyForm.tsx`）。**Google フォームが 1 ページ構成であることが前提**で、フォームにセクション（改ページ）を足すと誤検知する。
-- ボタンのクリックは `catering_contact_start`（GA4）/ `Contact`（Meta）で数える。`method` は `form`（簡易フォーム。`/catering/apply` を開いたときに送る）/ `instagram_dm` / `form_direct` / `order_form`（ご注文フォーム）、`position` は `hero` / `example`（実例の最後）/ `bottom` / `sticky` / `apply` / `order`。1 セッションで `method` ごとに 1 回だけ送る。
+- ボタンのクリックは `catering_contact_start`（GA4）/ `Contact`（Meta）で数える。`method` は `form`（簡易フォーム。`/catering/apply` を開いたときに送る）/ `instagram_dm` / `form_direct` / `order_form`（ご注文フォーム）、`position` は `hero` / `example`（実例の最後）/ `bottom` / `sticky` / `apply` / `order` / `delivery`（`/delivery` に置いたボタン・リンク）。1 セッションで `method` ごとに 1 回だけ送る。

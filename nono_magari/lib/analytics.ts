@@ -1,5 +1,6 @@
 /**
- * 計測（Meta ピクセル / GA4）をまとめたモジュール。イベントの送信は /catering 以下で使う。
+ * 計測（Meta ピクセル / GA4）をまとめたモジュール。イベントの送信は /catering 以下と /delivery で使う
+ * （/delivery には Meta ピクセルを読み込んでいないので、そこからは GA4 だけに送られる）。
  *
  * ページ側からは `track("contact_start", { method, position })` / `track("lead")` を呼ぶだけ。
  * タグ本体の読み込みは、GA4 が components/GoogleAnalytics.tsx（サイト全体）、
@@ -23,7 +24,8 @@ const DEBUG = process.env.NODE_ENV !== "production";
 
 /** form: 簡易フォーム（/catering/apply） / form_direct: 簡易フォームを直接開く / order_form: ご注文フォーム */
 export type ContactMethod = "form" | "instagram_dm" | "form_direct" | "order_form";
-export type CtaPosition = "hero" | "example" | "bottom" | "sticky" | "apply" | "order";
+/** delivery: /delivery（ふだんのサイト側のお弁当のページ）に置いたボタン・リンク */
+export type CtaPosition = "hero" | "example" | "bottom" | "sticky" | "apply" | "order" | "delivery";
 
 type EventMap = {
   /** 申込み・相談を始めた（Meta: Contact / GA4: catering_contact_start） */
@@ -127,14 +129,19 @@ export function consumeSubmitted(): boolean {
   return true;
 }
 
-/** LP のフォームのボタン（「フォームでお見積り」）を押した場所。/catering/apply を開いたときの Contact に付ける */
+/** フォームのボタン（LP の「フォームでお見積り」、/delivery の「空き日・お見積もりを確認」）を押した場所。/catering/apply を開いたときの Contact に付ける */
 export function rememberFormPosition(position: CtaPosition) {
   writeSession(KEY.formPosition, position);
 }
 
 export function recallFormPosition(): CtaPosition | undefined {
   const value = readSession(KEY.formPosition);
-  return value === "hero" || value === "example" || value === "bottom" || value === "sticky" || value === "apply"
+  return value === "hero" ||
+    value === "example" ||
+    value === "bottom" ||
+    value === "sticky" ||
+    value === "apply" ||
+    value === "delivery"
     ? value
     : undefined;
 }

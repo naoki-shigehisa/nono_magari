@@ -28,6 +28,8 @@ export const site = {
   instagram: {
     handle: "@nono_magari",
     url: "https://instagram.com/nono_magari",
+    /** DM を直接開くリンク（ご相談の入口に使う） */
+    dmUrl: "https://ig.me/m/nono_magari",
   },
   /** 現在の営業場所（間借り先） */
   venue: {

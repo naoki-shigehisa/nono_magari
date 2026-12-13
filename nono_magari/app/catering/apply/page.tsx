@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ApplyForm } from "@/components/catering/ApplyForm";
 import { DmCta, FormDirectLink, OrderFormLink } from "@/components/catering/Cta";
 import { PageTracker } from "@/components/catering/PageTracker";
+import { ReturnLink } from "@/components/catering/ReturnLink";
 import { site } from "@/content";
 import { catering } from "@/content/catering";
 
@@ -28,10 +29,9 @@ export default function Page() {
       <div className="mx-auto flex w-full max-w-[640px] items-center justify-between gap-3 px-4 py-2">
         <div>
           <h1 className="text-[0.9375rem] tracking-[0.04em]">
-            {/* タグが読み込み時にページ表示を送るので、ページ間はふつうのリンクで読み込み直す */}
-            <a href={catering.paths.lp} aria-label="お弁当のページへ戻る" className="mr-2 inline-block py-2 pr-1 opacity-80">
+            <ReturnLink aria-label="お弁当のページへ戻る" className="mr-2 inline-block py-2 pr-1 opacity-80">
               ←
-            </a>
+            </ReturnLink>
             {apply.title}
           </h1>
           <p className="text-[0.6875rem] leading-[1.6] tracking-[0.04em]">

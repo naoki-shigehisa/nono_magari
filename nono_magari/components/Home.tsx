@@ -42,7 +42,7 @@ export function Home() {
         </div>
       </main>
 
-      <Footer />
+      <Footer current="home" />
     </div>
   );
 }

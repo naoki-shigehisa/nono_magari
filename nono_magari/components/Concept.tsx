@@ -30,7 +30,37 @@ const FRAME = {
   },
 } as const;
 
-/** 写真と、縦書きの見出し + 本文。ロゴと同じ縦組みで、行の長さの違いをそのまま余白にする */
+type VerticalCopyProps = {
+  /** 見出し。読点（、）のところで列が変わる */
+  title: string;
+  /** 本文。1 要素 = 1 列 */
+  lines: readonly string[];
+  /** 見出しのタグ。ページの見出しが別にあるところでは p にする */
+  as?: "h2" | "p";
+  className?: string;
+};
+
+/** 縦書きの見出し + 本文。ロゴと同じ縦組みで、行の長さの違いをそのまま余白にする */
+export function VerticalCopy({ title, lines, as: Heading = "h2", className = "" }: VerticalCopyProps) {
+  return (
+    <div className={`tategaki font-mincho ${className}`}>
+      <Heading className="text-[1.375rem] leading-[1.9] font-medium tracking-[0.3em] text-ink md:text-[1.625rem]">
+        {splitTitle(title).map((line) => (
+          <span key={line} className="block whitespace-nowrap">
+            {line}
+          </span>
+        ))}
+      </Heading>
+      <p className="tategaki-lines mr-9 text-sm leading-[2.4] tracking-[0.18em] text-body md:mr-12 md:text-[0.9375rem]">
+        {lines.map((line, i) => (
+          <span key={i}>{line}</span>
+        ))}
+      </p>
+    </div>
+  );
+}
+
+/** 写真と、縦書きの見出し + 本文 */
 export function Concept({ section, flip = false }: Props) {
   const { image } = section;
   const frame = FRAME[image.height > image.width ? "portrait" : "landscape"];
@@ -54,20 +84,7 @@ export function Concept({ section, flip = false }: Props) {
       </figure>
 
       <div className={`flex flex-1 px-8 sm:px-10 md:justify-center md:pt-20 ${flip ? "justify-start" : "justify-end"}`}>
-        <div className="tategaki reveal font-mincho">
-          <h2 className="text-[1.375rem] leading-[1.9] font-medium tracking-[0.3em] text-ink md:text-[1.625rem]">
-            {splitTitle(section.title).map((line) => (
-              <span key={line} className="block whitespace-nowrap">
-                {line}
-              </span>
-            ))}
-          </h2>
-          <p className="tategaki-lines mr-9 text-sm leading-[2.4] tracking-[0.18em] text-body md:mr-12 md:text-[0.9375rem]">
-            {section.lines.map((line, i) => (
-              <span key={i}>{line}</span>
-            ))}
-          </p>
-        </div>
+        <VerticalCopy title={section.title} lines={section.lines} className="reveal" />
       </div>
     </section>
   );
