@@ -282,6 +282,11 @@ export const morning: ModeContent = {
       "2025年に西荻窪の okatte にしおぎ ではじまり、鷺ノ宮・都立家政の MITATE を経て、いまは西荻窪の 間（あわい） にて。",
     ],
     nextOpen: "2027年1月9日",
+    nextOpenNote: {
+      before: "ご予約や営業のくわしいご案内は、",
+      link: "Instagram",
+      after: " にて。",
+    },
     lines: [
       "OPEN 8:00 / CLOSE 16:00 (L.O. 15:30)",
       "東京都杉並区西荻南3-9-8 間（あわい）",

@@ -43,6 +43,11 @@ export type ShopInfo = {
   description?: string[];
   /** 次回の営業日。「NEXT OPEN」の下に大きく表示する（例: 2027年1月9日） */
   nextOpen: string;
+  /**
+   * 次回の営業日の下に小さく添える案内（予約や営業の詳細は Instagram で、など）。省略可。
+   * before + link + after で 1 文になり、link のところだけが Instagram へのリンクになる
+   */
+  nextOpenNote?: { before: string; link: string; after: string };
   /** 営業時間・住所など。1 要素 = 1 行 */
   lines: string[];
 };
