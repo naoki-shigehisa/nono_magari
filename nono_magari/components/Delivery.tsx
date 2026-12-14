@@ -124,16 +124,10 @@ export function Delivery() {
         </Section>
 
         <Section label={area.label} title={area.title} className={GAP}>
-          <ul className="flex list-none divide-x divide-line border-y border-line pl-0">
-            {delivery.wards.map((ward) => (
-              <li
-                key={ward}
-                className="flex-1 py-7 text-center font-mincho text-[1.25rem] tracking-[0.2em] [text-indent:0.2em] text-ink md:py-9 md:text-[1.75rem]"
-              >
-                {ward}
-              </li>
-            ))}
-          </ul>
+          {/* 区の名前だけを大きく並べると、その区にしか届けないように見える。広い範囲を一文で先に言う */}
+          <p className="border-y border-line py-7 font-mincho text-[clamp(1.0625rem,5.2vw,1.25rem)] tracking-[0.14em] break-keep text-ink md:py-9 md:text-[1.375rem] lg:text-[1.75rem]">
+            {area.statement}
+          </p>
           <div className={`mt-8 space-y-3 ${NOTE}`}>
             {area.lines.map((line) => (
               <p key={line}>{line}</p>

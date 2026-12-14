@@ -26,7 +26,7 @@ export function DoorLink({ href, title, note, external = false, onClick }: Props
     >
       <span>
         {/* いちばん長い題（16 文字）が、幅 360px の画面でも 1 行に収まる大きさ */}
-        <span className="block font-mincho text-[clamp(0.9375rem,4.1vw,1.1875rem)] leading-[1.6] tracking-[0.06em] md:text-[1.5rem] md:tracking-[0.1em]">
+        <span className="block font-mincho text-[clamp(0.9375rem,4.1vw,1.1875rem)] leading-[1.6] tracking-[0.06em] wrap-anywhere break-keep md:text-[1.5rem] md:tracking-[0.1em]">
           {title}
         </span>
         {note && (

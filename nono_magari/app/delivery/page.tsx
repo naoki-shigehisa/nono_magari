@@ -34,7 +34,7 @@ const SERVICE_ID = `${url}#service`;
 /**
  * schema.org の構造化データ。
  * お弁当のケータリング・デリバリーを Service として表し、提供する店（app/layout.tsx の Restaurant）、
- * お届けの中心にしている区、1 人あたりの通常価格と最少の注文数を持たせる。
+ * お届け先（東京都と、その中の例としての 3 区）、1 人あたりの通常価格と最少の注文数を持たせる。
  * 「よくあるご質問」は、ページに出している文とまったく同じものを FAQPage にしている。
  */
 const jsonLd = {
@@ -63,7 +63,11 @@ const jsonLd = {
       url,
       image: [absoluteUrl(image.src), ...deliveries.flatMap((work) => work.images.map((photo) => absoluteUrl(photo.src)))],
       provider: { "@id": RESTAURANT_ID },
-      areaServed: wards.map((ward) => ({ "@type": "AdministrativeArea", name: `東京都${ward}` })),
+      // お届け先は 3 区に限らないので、東京都を先に、3 区はその中の例として挙げる
+      areaServed: [
+        { "@type": "AdministrativeArea", name: "東京都" },
+        ...wards.map((ward) => ({ "@type": "AdministrativeArea", name: `東京都${ward}` })),
+      ],
       offers: {
         "@type": "Offer",
         url,
