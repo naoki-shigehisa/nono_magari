@@ -128,6 +128,7 @@ lib/
 - **検索向けの設定** は `content/delivery.ts` の `meta`（タイトル・説明文・キーワード）と `wards`（検索で見つけてもらいたい区。お届け先はこの区に限らないので、文の中では「〜をはじめ」と例として挙げています）。ページの見出し（h1）は `hero.heading` です。
   - 構造化データは `app/delivery/page.tsx`。お弁当のケータリング・デリバリーを `Service`（提供する店・お届けの区・1 人あたりの通常価格・最少の注文数）として表し、パンくず（`BreadcrumbList`）と、ページに出している文と同じ「よくあるご質問」（`FAQPage`）を添えています。
   - `/sitemap.xml` に載せています。SNS にリンクを貼ったときの画像は `/catering` と同じ `public/catering/og.jpg` です。
+  - 同じ言葉で 2 つのページが競い合わないように、検索結果に出すのはこのページだけにして、`/catering` 以下は検索の対象から外しています（下の節）。
 - **お見積もり・ご注文の入口** は、ファーストビューと「価格とご注文」のボタン、ページの終わりの 3 行（お見積もり / ご注文フォーム / Instagram の DM）。お見積もりは `/catering/apply`（簡易フォーム）へ進みます。`/delivery` から進んだ人は、フォームのページ・送信完了ページの「戻る」が `/delivery` に戻ります（`components/catering/ReturnLink.tsx`）。
 - **計測** は `/catering` と同じ決まり（下の節）で、`position` が `delivery` になります。`/delivery` には Meta ピクセルを読み込んでいないので、ここで押されたぶんは GA4 だけに送られます。
 - ファーストビューの弁当は `public/catering/bento.webp`（背景を透明に切り抜いた画像）を、白い紙の上にそのまま置いています。
@@ -142,6 +143,7 @@ Instagram 広告の誘導先。トップや `/events`・`/delivery` とは別の
 | `/catering/apply` | 簡易フォーム（空き日・お見積もりの確認）を埋め込んだページ。ご注文フォームへはテキストリンクで案内 |
 | `/catering/thanks` | 送信完了ページ（ここで送信完了を計測する） |
 
+- **検索結果には出さない。** `/catering` 以下の 3 ページは、各ページの `metadata` の `robots` で `noindex` にしていて、`/sitemap.xml` にも載せていない（検索から来る人には `/delivery` を見せる）。`robots.txt` では止めていない（止めると `noindex` を読んでもらえないため）。
 - 文言・価格・条件・フォームの URL は `content/catering.ts`。ファーストビューの文言は広告のクリエイティブ（`../docs/catering/cr_1_2.webp`）と一字一句同じにしている。
 - 写真は `public/catering/` に置く。
   - `bento.webp` … ファーストビューの弁当。**背景を透明に切り抜いた画像**で、木目の上に影を付けて置いている。差し替えたら `content/catering.ts` の `heroImage` の縦横も直す。
