@@ -66,18 +66,19 @@ export const events: Work[] = [
         ],
       },
     ],
+    menuPhoto: {
+      src: "/events/cho-pmam_menu.jpg",
+      alt: "超PMAM で提供したフードとドリンクのメニュー表",
+      width: 1822,
+      height: 1020,
+      caption: ["当日のメニュー表"],
+    },
     images: [
       {
         src: "/events/cho-pmam_booth.jpg",
         alt: "超PMAM の野々ブース。「野々」の幕の下にメニューと注文口が並ぶ",
         width: 1108,
         height: 1477,
-      },
-      {
-        src: "/events/cho-pmam_menu.jpg",
-        alt: "超PMAM で提供したフードとドリンクのメニュー",
-        width: 1822,
-        height: 1020,
       },
     ],
   },

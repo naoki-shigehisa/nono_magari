@@ -93,6 +93,8 @@ export type Work = {
   stats?: { label: string; value: string }[];
   /** 提供したメニュー */
   menu?: WorkMenu[];
+  /** メニュー表の写真。メニューの一覧のすぐ下に、文章の幅で小さく載せる。caption を付けると写真の下に添える */
+  menuPhoto?: WorkPhoto;
   /** 写真。1 枚目を画面の端から大きく表示する */
   images: WorkPhoto[];
 };

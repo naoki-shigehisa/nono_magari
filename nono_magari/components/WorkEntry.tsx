@@ -17,6 +17,7 @@ type Props = {
 /**
  * 実績 1 件（出店・イベント / お弁当のお届け）。
  * トップのコンセプトと同じく、1 枚目の写真を画面の端から置き、その横に概要・数字・メニューを並べる。
+ * メニュー表の写真（menuPhoto）は、メニューの一覧のすぐ下に文章の幅で置く。
  * 2 枚目以降は、横長なら本文の幅いっぱいに、縦長・正方形なら反対の端へ寄せて置く。
  * 写真は切り抜かず、元の縦横比のまま見せる。
  */
@@ -60,6 +61,25 @@ export function WorkEntry({ work, flip = false, heading: Heading = "h2", classNa
             <Menu key={group.title ?? i} group={group} />
           ))}
         </div>
+      )}
+
+      {/* メニュー表の写真は、どの実績のものか分かるように、メニューの一覧のすぐ下に文章の幅で置く */}
+      {work.menuPhoto && (
+        <figure className="mt-8">
+          <Image
+            src={work.menuPhoto.src}
+            alt={work.menuPhoto.alt}
+            width={work.menuPhoto.width}
+            height={work.menuPhoto.height}
+            sizes="(min-width: 1280px) 600px, (min-width: 768px) 50vw, 100vw"
+            className="h-auto w-full"
+          />
+          {work.menuPhoto.caption && (
+            <figcaption className="mt-3 text-[11px] tracking-[0.2em] text-muted">
+              <Lines lines={work.menuPhoto.caption} />
+            </figcaption>
+          )}
+        </figure>
       )}
 
       {work.link && (
