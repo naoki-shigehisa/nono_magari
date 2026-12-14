@@ -34,7 +34,7 @@ export const catering = {
   },
 
   /** Instagram の DM を直接開くリンク */
-  dmUrl: "https://ig.me/m/nono_magari",
+  dmUrl: site.instagram.dmUrl,
 
   form: {
     title: "野々のお弁当 空き日・お見積もりの確認フォーム",

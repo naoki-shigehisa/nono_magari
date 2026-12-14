@@ -11,6 +11,9 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: catering.paths.lp },
+  // 広告の誘導先なので、検索結果には出さない。検索から来る人には /delivery を見せる
+  // （同じ言葉で 2 つのページが競い合わないように）。ページの中のリンクはたどらせる
+  robots: { index: false, follow: true },
   openGraph: {
     type: "website",
     locale: "ja_JP",

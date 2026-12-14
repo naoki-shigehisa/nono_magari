@@ -101,6 +101,33 @@ body {
     white-space: nowrap;
   }
 
+  /*
+   * 縦書きのお品書き（実績のページ）。お弁当に掛ける紙と同じく、右から左へ 1 品 1 列で並べる。
+   * 列は枠の幅いっぱいに等間隔で置き、品数（--lines。コンポーネントから渡す）が増えても
+   * 収まるように、文字の大きさを「枠の幅 ÷ 品数」から決めている。上限は本文と同じ 15px。
+   */
+  .oshinagaki-frame {
+    container-type: inline-size;
+    max-width: 34rem;
+  }
+  .oshinagaki {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    list-style: none;
+    padding: 0;
+    /* cqw（枠の幅）が使えないブラウザ向けに、画面の幅から決める。使えるブラウザは次の行が有効になる */
+    font-size: min(0.9375rem, (100vw - 3rem) / (var(--lines) * 1.55));
+    font-size: min(0.9375rem, 100cqw / (var(--lines) * 1.55));
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+  }
+  .oshinagaki > li {
+    writing-mode: vertical-rl;
+    white-space: nowrap;
+    font-feature-settings: normal;
+  }
+
   /* ロゴ画像。夜は白く反転する */
   .logo {
     filter: var(--logo-filter);

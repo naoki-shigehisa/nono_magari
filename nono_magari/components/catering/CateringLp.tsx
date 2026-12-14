@@ -382,7 +382,7 @@ export function CateringLp() {
 
       {/* 固定ボタンに隠れないよう、スマホでは下に余白を足す */}
       <div className={`${PAPER} pb-20 sm:pb-0`}>
-        {/* トップや /works のフッターとは見た目が別なので、この LP の中に持つ */}
+        {/* トップや /events・/delivery のフッターとは見た目が別なので、この LP の中に持つ */}
         <footer className="px-6 sm:px-10 py-10 border-t border-black/10 dark:border-white/10 text-center text-xs sm:text-sm">
           <p>
             Copyright © {site.copyrightYear} {site.name}
