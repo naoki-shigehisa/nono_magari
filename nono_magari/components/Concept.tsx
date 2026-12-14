@@ -14,21 +14,26 @@ function splitTitle(title: string): string[] {
 }
 
 /**
- * 写真の枠。どのセクションでも同じ大きさ・同じ縦横比に揃え、左右の置き場所だけを入れ替える。
- * 縦長の写真は 4:5、横長の写真は 3:2 の枠に入れ、枠からはみ出す分は端が少しだけ切れる。
+ * 写真の枠。朝も夜も、どのセクションでも同じ大きさ・同じ縦横比（4:5 の縦長）に揃え、左右の置き場所だけを入れ替える。
+ * 枠からはみ出す分は切れる。横長の写真は左右が大きく切れるので、残したいところを content 側の focus で決める。
  */
 const FRAME = {
-  portrait: {
-    box: "w-[80%] md:w-[40%] md:max-w-[720px]",
-    ratio: "aspect-[4/5]",
-    sizes: "(min-width: 768px) 40vw, 80vw",
-  },
-  landscape: {
-    box: "w-[92%] md:w-[58%] md:max-w-[1000px]",
-    ratio: "aspect-[3/2]",
-    sizes: "(min-width: 768px) 58vw, 92vw",
-  },
+  box: "w-[80%] md:w-[40%] md:max-w-[720px]",
+  /** 枠の縦横比（幅 / 高さ） */
+  aspect: 4 / 5,
+  ratio: "aspect-[4/5]",
+  /** 枠の幅（vw） */
+  width: { base: 80, md: 40 },
 } as const;
+
+/**
+ * 読み込む画像の幅。枠より横長の写真は、高さを枠に合わせて左右を切るので、
+ * 枠の幅どおりに読み込むと引き伸ばされてぼやける。切れる分だけ大きく読み込む。
+ */
+function frameSizes(image: { width: number; height: number }): string {
+  const scale = Math.max(1, image.width / image.height / FRAME.aspect);
+  return `(min-width: 768px) ${Math.round(FRAME.width.md * scale)}vw, ${Math.round(FRAME.width.base * scale)}vw`;
+}
 
 type VerticalCopyProps = {
   /** 見出し。読点（、）のところで列が変わる */
@@ -63,7 +68,6 @@ export function VerticalCopy({ title, lines, as: Heading = "h2", className = "" 
 /** 写真と、縦書きの見出し + 本文 */
 export function Concept({ section, flip = false }: Props) {
   const { image } = section;
-  const frame = FRAME[image.height > image.width ? "portrait" : "landscape"];
 
   return (
     <section
@@ -72,14 +76,15 @@ export function Concept({ section, flip = false }: Props) {
       }`}
     >
       {/* 写真は画面の端まで。左右を入れ替えるときは、スマホでも右端に寄せる */}
-      <figure className={`reveal shrink-0 ${frame.box} ${flip ? "ml-auto md:ml-0" : ""}`}>
+      <figure className={`reveal shrink-0 ${FRAME.box} ${flip ? "ml-auto md:ml-0" : ""}`}>
         <Image
           src={image.src}
           alt={image.alt}
           width={image.width}
           height={image.height}
-          sizes={frame.sizes}
-          className={`h-auto w-full object-cover ${frame.ratio}`}
+          sizes={frameSizes(image)}
+          className={`h-auto w-full object-cover ${FRAME.ratio}`}
+          style={image.focus ? { objectPosition: image.focus } : undefined}
         />
       </figure>
 
