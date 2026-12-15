@@ -57,7 +57,7 @@ export const site = {
    * トップの本文から、お弁当のページ（/delivery）へ進むリンク。フッターとは別に、店舗情報の文の下にも入口を置く。
    * お届け先の区の名前は、ここには書かない（その区だけに届けるように見えるため）
    */
-  deliveryLink: { href: "/delivery", label: "お弁当もお届けします（ケータリング）" },
+  deliveryLink: { href: "/delivery", label: "季節のお弁当も、お届けします（ケータリング）" },
   /** OGP などで使う代表写真 */
   ogImage: { src: "/nono_1.jpg", width: 1440, height: 1920, alt: "野々の朝ごはん定食" },
   copyrightYear: 2026,
