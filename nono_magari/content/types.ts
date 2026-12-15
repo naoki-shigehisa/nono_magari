@@ -52,6 +52,11 @@ export type ShopInfo = {
    * before + link + after で 1 文になり、link のところだけが Instagram へのリンクになる
    */
   nextOpenNote?: { before: string; link: string; after: string };
+  /**
+   * 営業の案内（ご予約の方法・席数・価格の目安など）。次回の営業日のすぐ下に、小さな見出し付きで並べる。省略可。
+   * 分かっていることだけを書く（書かなかった項目は出ない）
+   */
+  guide?: { label: string; text: string }[];
   /** 営業時間・住所など。1 要素 = 1 行 */
   lines: string[];
 };
@@ -87,8 +92,10 @@ export type Work = {
   /** EVENT / CATERING などの補足ラベル */
   label?: string;
   title: string;
-  /** 会場・お届け先。省略可 */
+  /** 会場・お届け先（お弁当のお届けでは、区か最寄り駅まで）。省略可 */
   place?: string;
+  /** どんな場面だったか（例: 職場の懇親会）。お届け先の横に添える。省略可 */
+  occasion?: string;
   /** 概要。1 要素 = 1 行 */
   description: string[];
   /** 関連リンク（イベント公式サイトなど） */

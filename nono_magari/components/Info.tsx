@@ -1,9 +1,15 @@
+import Link from "next/link";
 import { site, type ShopInfo } from "@/content";
 import { CONTENT_WIDTH, SECTION_X } from "@/lib/layout";
 import { splitNote } from "./MenuList";
 
-/** 店舗情報（次回営業日 / 営業時間 / 住所 / アクセス）。不定期営業なので、次回営業日をいちばん大きく見せる */
+/**
+ * 店舗情報（次回営業日 / 営業の案内 / 営業時間 / 住所 / アクセス）。月に一度ほどの営業なので、次回営業日をいちばん大きく見せる。
+ * 紹介文の下には、お弁当のページ（/delivery）への入口を 1 行置く
+ */
 export function Info({ info }: { info: ShopInfo }) {
+  const [linkMain, linkNote] = splitNote(site.deliveryLink.label);
+
   return (
     <section className={`${SECTION_X} pt-24 md:pt-36`}>
       <div className={`reveal ${CONTENT_WIDTH} mx-auto md:grid md:grid-cols-12 md:gap-x-10`}>
@@ -20,6 +26,16 @@ export function Info({ info }: { info: ShopInfo }) {
               ))}
             </p>
           )}
+          <p className="mt-5 text-[13px] leading-[2.1] tracking-[0.04em]">
+            <Link
+              href={site.deliveryLink.href}
+              className="border-b border-line pb-0.5 text-ink transition-colors duration-300 hover:border-ink"
+            >
+              {/* 終わりの（…）は、おしながきの品名と同じく一段小さく添える。狭い画面では、かっこごと次の行へ送る */}
+              {linkMain}
+              {linkNote && <span className="text-[0.86em] whitespace-nowrap text-muted">{linkNote}</span>}
+            </Link>
+          </p>
         </div>
 
         <div className="mt-12 md:col-span-7 md:mt-1">
@@ -41,6 +57,17 @@ export function Info({ info }: { info: ShopInfo }) {
                 </a>
                 {info.nextOpenNote.after}
               </p>
+            )}
+            {/* 営業の案内（ご予約・席数・価格の目安）。次回の営業日と一緒に読めるよう、同じ枠の中に小さく並べる */}
+            {info.guide && (
+              <dl className="mt-6 space-y-1.5 text-[13px] leading-[2] tracking-[0.04em] wrap-anywhere break-keep">
+                {info.guide.map((item) => (
+                  <div key={item.label} className="grid grid-cols-[6.5em_1fr] gap-x-4">
+                    <dt className="pt-[0.3em] text-[11px] tracking-[0.2em] text-muted">{item.label}</dt>
+                    <dd>{item.text}</dd>
+                  </div>
+                ))}
+              </dl>
             )}
           </div>
 
