@@ -42,7 +42,7 @@ export function Events() {
               <DoorLink href={site.instagram.dmUrl} title={contact.dm.title} note={contact.dm.note} external />
             </li>
             <li>
-              <DoorLink href={delivery.path} title={contact.delivery.title} note={delivery.hero.lead} />
+              <DoorLink href={delivery.path} title={contact.delivery.title} note={delivery.summary} />
             </li>
           </ul>
         </Section>

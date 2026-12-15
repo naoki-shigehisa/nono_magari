@@ -5,7 +5,7 @@ import { catering } from "@/content/catering";
 import { deliveries, delivery } from "@/content/delivery";
 import { RESTAURANT_ID, WEBSITE_ID, absoluteUrl, breadcrumbJsonLd, jsonLdScript } from "@/lib/seo";
 
-const { path, meta, wards, faq } = delivery;
+const { path, meta, servedWards, faq } = delivery;
 const { title, description } = meta;
 /** SNS にリンクを貼ったときの画像（1200×630）。/catering と同じ、木目に弁当を置いた 1 枚 */
 const image = catering.ogImage;
@@ -34,7 +34,7 @@ const SERVICE_ID = `${url}#service`;
 /**
  * schema.org の構造化データ。
  * お弁当のケータリング・デリバリーを Service として表し、提供する店（app/layout.tsx の Restaurant）、
- * お届け先（東京都と、その中の例としての 3 区）、1 人あたりの通常価格と最少の注文数を持たせる。
+ * お届け先（東京都と、その中の例としての区）、1 人あたりの通常価格と最少の注文数を持たせる。
  * 「よくあるご質問」は、ページに出している文とまったく同じものを FAQPage にしている。
  */
 const jsonLd = {
@@ -57,16 +57,16 @@ const jsonLd = {
       "@type": "Service",
       "@id": SERVICE_ID,
       name: `${site.name} ${meta.name}`,
-      serviceType: ["ケータリング", "弁当のデリバリー"],
+      serviceType: ["ケータリング", "仕出し弁当", "弁当のデリバリー"],
       category: "和食",
       description,
       url,
       image: [absoluteUrl(image.src), ...deliveries.flatMap((work) => work.images.map((photo) => absoluteUrl(photo.src)))],
       provider: { "@id": RESTAURANT_ID },
-      // お届け先は 3 区に限らないので、東京都を先に、3 区はその中の例として挙げる
+      // お届け先はこの区に限らないので、東京都を先に、区はその中の例として挙げる
       areaServed: [
         { "@type": "AdministrativeArea", name: "東京都" },
-        ...wards.map((ward) => ({ "@type": "AdministrativeArea", name: `東京都${ward}` })),
+        ...servedWards.map((ward) => ({ "@type": "AdministrativeArea", name: `東京都${ward}` })),
       ],
       offers: {
         "@type": "Offer",

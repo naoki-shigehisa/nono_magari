@@ -24,7 +24,7 @@ export const eventsPage = {
     lines: ["イベントへの出店や、お弁当のご相談を承っています。"],
     /** Instagram の DM を開く行 */
     dm: { title: "Instagram の DM で相談する", note: "出店のご依頼・ご相談は、こちらからどうぞ。" },
-    /** お弁当のページ（/delivery）へ進む行。添える文は content/delivery.ts の hero.lead */
+    /** お弁当のページ（/delivery）へ進む行。添える文は content/delivery.ts の summary */
     delivery: { title: "お弁当のケータリング・デリバリー" },
   },
 } as const;

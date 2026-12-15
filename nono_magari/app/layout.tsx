@@ -96,7 +96,8 @@ const jsonLd = {
         address: { "@type": "PostalAddress", ...site.address },
       },
       servesCuisine: ["和食", "Japanese"],
-      priceRange: "¥1,000 - ¥2,000",
+      // 朝ごはんの価格の目安（content/morning.ts の info.guide と揃える）
+      priceRange: "¥2,000 - ¥3,000",
       hasMenu: site.url,
       slogan: content.morning.concepts[0]?.title,
       department: {

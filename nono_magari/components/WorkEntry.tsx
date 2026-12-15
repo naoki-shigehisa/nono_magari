@@ -36,7 +36,12 @@ export function WorkEntry({ work, flip = false, heading: Heading = "h2", classNa
       <Heading className="mt-5 font-mincho text-[1.625rem] leading-[1.5] font-medium tracking-[0.1em] text-ink md:text-[2rem]">
         {work.title}
       </Heading>
-      {work.place && <p className="mt-2 text-xs tracking-[0.14em] text-muted">{work.place}</p>}
+      {/* 会場・お届け先と、場面。分かっているものだけを並べる */}
+      {(work.place || work.occasion) && (
+        <p className="mt-2 text-xs tracking-[0.14em] text-muted">
+          {[work.place, work.occasion].filter(Boolean).join(" / ")}
+        </p>
+      )}
 
       <p className="mt-8 font-mincho text-[0.9375rem] leading-[2.1] tracking-[0.06em] wrap-anywhere break-keep">
         <Lines lines={work.description} />

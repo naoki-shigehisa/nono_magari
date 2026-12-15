@@ -278,8 +278,9 @@ export const morning: ModeContent = {
   info: {
     name: "野々",
     description: [
-      "不定期で間借り営業をしている、和食の朝ごはん屋です。",
+      "西荻窪の朝ごはん屋 野々は、月に一度ほど間借りでひらく、和食の朝ごはん（和朝食）の店です。毎日は開いていません。",
       "2025年に西荻窪の okatte にしおぎ ではじまり、鷺ノ宮・都立家政の MITATE を経て、いまは西荻窪の 間（あわい） にて。",
+      "夜に、日本酒の酒場「野々酒場」をひらく月もあります。",
     ],
     nextOpen: "2027年1月9日",
     nextOpenNote: {
@@ -287,6 +288,11 @@ export const morning: ModeContent = {
       link: "Instagram",
       after: " にて。",
     },
+    guide: [
+      { label: "ご予約", text: "Instagram の DM から。ご予約なしでもお入りいただけます。" },
+      { label: "席数", text: "10席" },
+      { label: "価格の目安", text: "お一人 2,000〜3,000円" },
+    ],
     lines: [
       "OPEN 8:00 / CLOSE 16:00 (L.O. 15:30)",
       "東京都杉並区西荻南3-9-8 間（あわい）",

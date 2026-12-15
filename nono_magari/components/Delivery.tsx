@@ -21,7 +21,7 @@ const NOTE = "text-[13px] leading-[2.1] tracking-[0.04em] wrap-anywhere break-ke
  * content/catering.ts から引く（/catering の LP と同じ内容になるように）。
  */
 export function Delivery() {
-  const { hero, records, about, area, order, flow, faq, nono, cta } = delivery;
+  const { hero, records, about, scenes, area, order, flow, faq, nono, cta } = delivery;
   const policy = catering.order.cancelPolicy;
   const [fees, changes] = policy.sections;
 
@@ -67,7 +67,9 @@ export function Delivery() {
                   </Fragment>
                 ))}
               </h1>
-              <p className={`mt-4 ${NOTE}`}>{hero.lead}</p>
+              <p className={`mt-4 ${NOTE}`}>
+                <Lines lines={hero.lead} />
+              </p>
               <DeliveryButtons className="mt-8" />
             </div>
 
@@ -123,11 +125,35 @@ export function Delivery() {
           </div>
         </Section>
 
+        {/* どんな場面のお弁当か。1 行ずつ、添える語は右に小さく（狭い画面では下に回る） */}
+        <Section label={scenes.label} title={scenes.title} className={GAP}>
+          <ul className="list-none border-b border-line pl-0">
+            {scenes.items.map((item) => (
+              <li
+                key={item.title}
+                className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-line py-6"
+              >
+                <span className="font-mincho text-base tracking-[0.08em] text-ink md:text-[1.0625rem]">{item.title}</span>
+                {/* 下に回ったときも、ほかの行と同じく右に寄せる */}
+                <span className="ml-auto text-[13px] tracking-[0.04em]">{item.note}</span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+
         <Section label={area.label} title={area.title} className={GAP}>
-          {/* 区の名前だけを大きく並べると、その区にしか届けないように見える。広い範囲を一文で先に言う */}
-          <p className="border-y border-line py-7 font-mincho text-[clamp(1.0625rem,5.2vw,1.25rem)] tracking-[0.14em] break-keep text-ink md:py-9 md:text-[1.375rem] lg:text-[1.75rem]">
+          {/* 区の名前だけを大きく並べると、その区にしか届けないように見える。広い範囲を一文で先に言い、区と駅はその下に並べる */}
+          <p className="border-t border-line py-7 font-mincho text-[clamp(1.0625rem,5.2vw,1.25rem)] tracking-[0.14em] break-keep text-ink md:py-9 md:text-[1.375rem] lg:text-[1.75rem]">
             {area.statement}
           </p>
+          <Rows>
+            {area.stations.map((row) => (
+              <Row key={row.label} label={row.label}>
+                {/* 駅の名前の途中では折り返さない（「・」の後ろで折り返す） */}
+                <span className="break-keep">{row.text}</span>
+              </Row>
+            ))}
+          </Rows>
           <div className={`mt-8 space-y-3 ${NOTE}`}>
             {area.lines.map((line) => (
               <p key={line}>{line}</p>
@@ -135,7 +161,7 @@ export function Delivery() {
           </div>
         </Section>
 
-        <Section label={order.label} title={order.title} className={GAP}>
+        <Section label={order.label} title={order.title} lines={order.lines} className={GAP}>
           <Rows>
             {catering.order.rows.map((row) => (
               <Row key={row.label} label={row.label}>
