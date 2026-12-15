@@ -142,7 +142,7 @@ export function Delivery() {
         </Section>
 
         <Section label={area.label} title={area.title} className={GAP}>
-          {/* 区の名前だけを大きく並べると、その区にしか届けないように見える。広い範囲を一文で先に言い、区と駅はその下に並べる */}
+          {/* 区の名前だけを大きく並べると、その区にしか届けないように見える。広い範囲を一文で先に言い、駅の例は区で分けずにその下へ並べる */}
           <p className="border-t border-line py-7 font-mincho text-[clamp(1.0625rem,5.2vw,1.25rem)] tracking-[0.14em] break-keep text-ink md:py-9 md:text-[1.375rem] lg:text-[1.75rem]">
             {area.statement}
           </p>
