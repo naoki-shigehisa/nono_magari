@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { site, type ShopInfo } from "@/content";
 import { CONTENT_WIDTH, SECTION_X } from "@/lib/layout";
-import { ItemText, splitNote } from "./MenuList";
+import { splitNote } from "./MenuList";
 
 /**
  * 店舗情報（次回営業日 / 営業の案内 / 営業時間 / 住所 / アクセス）。月に一度ほどの営業なので、次回営業日をいちばん大きく見せる。
  * 紹介文の下には、お弁当のページ（/delivery）への入口を 1 行置く
  */
 export function Info({ info }: { info: ShopInfo }) {
+  const [linkMain, linkNote] = splitNote(site.deliveryLink.label);
+
   return (
     <section className={`${SECTION_X} pt-24 md:pt-36`}>
       <div className={`reveal ${CONTENT_WIDTH} mx-auto md:grid md:grid-cols-12 md:gap-x-10`}>
@@ -29,8 +31,9 @@ export function Info({ info }: { info: ShopInfo }) {
               href={site.deliveryLink.href}
               className="border-b border-line pb-0.5 text-ink transition-colors duration-300 hover:border-ink"
             >
-              {/* 終わりの（…）は、おしながきの品名と同じく一段小さく添える */}
-              <ItemText>{site.deliveryLink.label}</ItemText>
+              {/* 終わりの（…）は、おしながきの品名と同じく一段小さく添える。狭い画面では、かっこごと次の行へ送る */}
+              {linkMain}
+              {linkNote && <span className="text-[0.86em] whitespace-nowrap text-muted">{linkNote}</span>}
             </Link>
           </p>
         </div>

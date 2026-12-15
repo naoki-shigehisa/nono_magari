@@ -74,7 +74,7 @@ lib/
 
 `content/morning.ts` または `content/night.ts` の `info` を編集します。次回の営業日は `nextOpen`（「NEXT OPEN」の下に大きく出ます）、その下に小さく添える Instagram への案内は `nextOpenNote`（省略可。`link` のところが Instagram へのリンクになります）、営業時間や住所は `lines` です。
 
-ご予約の方法・席数・価格の目安は `guide`（省略可。書いた項目だけが、次回の営業日の下に小さく並びます）。価格の目安を変えたら、`app/layout.tsx` の構造化データの `priceRange` も同じにします。店名の下の紹介文は `description`、その下の「お弁当のお届け」のリンクは `content/site.ts` の `deliveryLink` です。
+ご予約の方法・席数・価格の目安は `guide`（省略可。書いた項目だけが、次回の営業日の下に小さく並びます）。価格の目安を変えたら、`app/layout.tsx` の構造化データの `priceRange` も同じにします。店名の下の紹介文は `description`、その下の、お弁当のページへのリンクは `content/site.ts` の `deliveryLink` です。
 
 ### 過去メニューを追加する
 
@@ -128,7 +128,7 @@ lib/
 
 - **文言とお届けの実績は `content/delivery.ts`。** 価格・ご注文の条件・キャンセル料・ご注文の流れ・ご飯の種類・フォームの URL は `content/catering.ts` のものをそのまま表示しているので、値段や条件を変えるときは `catering.ts` だけ直せば両方のページが変わります（「よくあるご質問」の答えも、そこから組み立てています）。
 - **検索向けの設定** は `content/delivery.ts` の `meta`（タイトル・説明文・キーワード）と、ファイルの頭にある `wards`（検索で見つけてもらいたい区。お届け先はこの区に限らないので、文の中では「〜を中心に」と書き、ほかの区の例を `otherWard` で挙げています）。ページの見出し（h1）は `hero.heading`、そのすぐ下の文は `hero.lead` です。タイトルと説明文には、期間限定の価格を入れません。
-  - **お届け先の目安になる駅** は `stations`（`wards` の中の駅）と `otherStations`（隣り合う区・市の主な駅。表示では「など」が付きます）。「お届けエリア」に並びます。実際に届けられる範囲の駅だけを書きます。お受け取りの場所は `pickup` で、区の名前までを書きます。説明文に入れている駅は、字数に収まるよう主なものだけなので、駅を外したときは `meta.description` も見直します。
+  - **お届け先の目安になる駅** は `stations`（`wards` の中の駅）と `otherStations`（隣り合う区・市の主な駅。表示では「など」が付きます）。「お届けエリア」に並びます。実際に届けられる範囲の駅だけを書きます。お受け取りの場所は `pickup` で、区の名前までを書きます。
   - **季節の語** は `seasons` にまとめてあり、`season` を差し替えると、「こんな日に」（`scenes`）と説明文の語が入れ替わります（12〜1月は `seasons.newYear`、2〜3月は `seasons.spring`）。
   - 「価格とご注文」の見出しの下の文（事前予約制）は `order.lines`。条件そのものは `content/catering.ts` の `order.rows` です。
   - 構造化データは `app/delivery/page.tsx`。お弁当のケータリング・デリバリーを `Service`（提供する店・お届けの区・1 人あたりの通常価格・最少の注文数）として表し、パンくず（`BreadcrumbList`）と、ページに出している文と同じ「よくあるご質問」（`FAQPage`）を添えています。
