@@ -1,10 +1,11 @@
 /**
- * 計測（Meta ピクセル / GA4）をまとめたモジュール。イベントの送信は /catering 以下と /delivery で使う
+ * 計測（Meta ピクセル / GA4）をまとめたモジュール。イベントの送信は、弁当ケータリングの LP
+ * （/catering 以下と /lp/catering_wholesome）と /delivery で使う
  * （/delivery には Meta ピクセルを読み込んでいないので、そこからは GA4 だけに送られる）。
  *
  * ページ側からは `track("contact_start", { method, position })` / `track("lead")` を呼ぶだけ。
  * タグ本体の読み込みは、GA4 が components/GoogleAnalytics.tsx（サイト全体）、
- * Meta ピクセルが components/catering/MetaPixel.tsx（/catering 以下だけ）。
+ * Meta ピクセルが components/catering/MetaPixel.tsx（弁当ケータリングの LP だけ）。
  *
  * ID は環境変数で渡す（ビルド時に埋め込まれる）:
  *   NEXT_PUBLIC_META_PIXEL_ID       例: 123456789012345
@@ -46,6 +47,7 @@ const KEY = {
   contactSent: (method: ContactMethod) => `catering:contact:${method}`,
   submitted: "catering:submitted",
   formPosition: "catering:form_position",
+  lp: "catering:lp",
 } as const;
 
 /* ---------- sessionStorage（使えない環境があるので、失敗しても止めない） ---------- */
@@ -144,6 +146,18 @@ export function recallFormPosition(): CtaPosition | undefined {
     value === "delivery"
     ? value
     : undefined;
+}
+
+/**
+ * 見ていた LP のパス（/catering か、広告ごとの LP）。LP を開いたときにおぼえ、
+ * フォームのページ・送信完了ページから、同じ LP へ戻すのに使う
+ */
+export function rememberLp(path: string) {
+  writeSession(KEY.lp, path);
+}
+
+export function recallLp(): string | null {
+  return readSession(KEY.lp);
 }
 
 /* ---------- 送信 ---------- */

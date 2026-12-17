@@ -109,3 +109,44 @@ export type Work = {
   /** 写真。1 枚目を画面の端から大きく表示する */
   images: WorkPhoto[];
 };
+
+/**
+ * 弁当ケータリングの LP で、LP ごとに変わるところ（content/catering.ts）。
+ * LP は広告のクリエイティブ（CR）ごとに持ち、ここにないもの（お届け実績・お弁当のこと・
+ * ご注文の条件・ご注文の流れ・フォーム）は、どの LP も同じものを使う
+ */
+export type CateringLpContent = {
+  paths: {
+    /** LP の URL */
+    lp: string;
+  };
+  /** タイトルと説明文（リンクを貼ったときに出る） */
+  meta: { title: string; description: string };
+  /** ファーストビュー。CR と同じ順番・同じ文言にする */
+  hero: {
+    heading: readonly string[];
+    lead: readonly string[];
+    /** 弁当の写真の下と、ページの終わりに添える、季節の呼びかけ。省略可 */
+    occasion?: string;
+    price: {
+      /** 期間限定の価格の期限（例: 12月まで）。campaign と組で書く */
+      until?: string;
+      /** 価格の前に付ける語（通常 / 1人） */
+      regularLabel: string;
+      regular: string;
+      /** 期間限定の価格。書かなければ、通常の価格だけを大きく出す */
+      campaign?: string;
+      unit: string;
+    };
+    /** 1 要素 = 1 列。large が大きい行、ほかは小さい行 */
+    facts: readonly { lines: readonly { text: string; large?: boolean }[] }[];
+  };
+  cta: {
+    /** ボタン群の下に小さく添える行。1 行 = 配列 1 つで、要素の境目でだけ折り返す */
+    notes: readonly (readonly string[])[];
+  };
+  order: {
+    /** 「ご注文について」の表。1 件 = 1 行 */
+    rows: readonly { label: string; lines: readonly string[] }[];
+  };
+};

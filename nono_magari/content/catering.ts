@@ -1,9 +1,12 @@
 import { site } from "./site";
+import type { CateringLpContent } from "./types";
 
 /**
- * 弁当ケータリングの LP（/catering 以下）の文言とリンク。
+ * 弁当ケータリングの LP（/catering 以下と、/lp/catering_wholesome）の文言とリンク。
  * 価格・条件・注意事項の更新は、このファイルだけで済むようにしている。
  *
+ * - LP は広告ごとに持つ。catering が /catering（と、どの LP でも使う中身）、
+ *   ファイルの終わりの cateringWholesome が 1月用の LP（/lp/catering_wholesome）。
  * - hero の文言は Instagram 広告のクリエイティブ（CR）と一字一句同じにしている。
  *   広告を差し替えるときは、ここも同じ文言に揃える。
  * - notes / cancelPolicy は、ご注文フォーム（Google フォーム）に書かれている文面に合わせている。
@@ -19,6 +22,18 @@ import { site } from "./site";
  */
 const INQUIRY_FORM_VIEW_URL =
   "https://docs.google.com/forms/d/e/1FAIpQLSdghUG7qnJbcuVeLBPAQlBAFJDdltx6TTDjbjURXEr54ulAjg/viewform";
+
+/**
+ * ボタン群の下に小さく添える行。1 行 = 配列 1 つ。
+ * 狭い画面では、配列の要素の境目でだけ折り返す（文の途中で切れないように）。
+ * DM の文例（日付・人数・最寄り駅）だけは、LP を出す月に合わせて変える
+ */
+const ctaNotes = (dmExample: string) =>
+  [
+    ["30秒で送れます。", "この時点では注文になりません"],
+    [`DMは「${dmExample}」のように`, "送るだけで大丈夫です"],
+    ["お届け2日前までキャンセル無料"],
+  ] as const;
 
 export const catering = {
   paths: {
@@ -91,15 +106,7 @@ export const catering = {
   cta: {
     form: "フォームでお見積り",
     dm: "DMで相談",
-    /**
-     * ボタン群の下に小さく添える行。1 行 = 配列 1 つ。
-     * 狭い画面では、配列の要素の境目でだけ折り返す（文の途中で切れないように）。
-     */
-    notes: [
-      ["30秒で送れます。", "この時点では注文になりません"],
-      ["DMは「12/18・15人・新宿」のように", "送るだけで大丈夫です"],
-      ["お届け2日前までキャンセル無料"],
-    ],
+    notes: ctaNotes("12/18・15人・新宿"),
   },
 
   /** ご注文フォームへのテキストリンク（「ご注文について」の末尾と、簡易フォームの下） */
@@ -301,3 +308,48 @@ export const catering = {
     back: "お弁当のページへ戻る",
   },
 } as const;
+
+/** 1 人あたりの通常価格（期間限定の価格がないときの書き方） */
+const regularPrice = {
+  regularLabel: "1人",
+  regular: catering.hero.price.regular,
+  unit: catering.hero.price.unit,
+} as const;
+
+/**
+ * 1月用の LP（/lp/catering_wholesome）。/catering と違うところだけをここに書き、
+ * ほか（お届け実績・お弁当のこと・ご注文の条件・ご注文の流れ・フォーム）は catering のものを使う。
+ *
+ * - 期間限定の価格（12月まで 1,300円）は出さず、通常の価格だけを書く。
+ * - 新年の呼びかけ（hero.occasion）は、ファーストビューの弁当の写真の下と、ページの終わりに出る。
+ * - hero の見出し・リード・数字は /catering と同じ。この LP に合わせた広告を作ったら、
+ *   その文言と一字一句同じに揃える。
+ */
+export const cateringWholesome: CateringLpContent = {
+  paths: { lp: "/lp/catering_wholesome" },
+
+  meta: {
+    title: `新年会に、季節のお弁当ケータリング | ${site.name}`,
+    description:
+      "からだがよろこぶ、季節のお弁当。新年会や年始の集まりに、旬の食材とお野菜をたっぷり使った、彩り豊かなお弁当をお届けします。10名様からご注文いただけます。",
+  },
+
+  hero: {
+    ...catering.hero,
+    occasion: "新年会や、年始の集まりに",
+    price: regularPrice,
+  },
+
+  cta: { notes: ctaNotes("1/22・15人・新宿") },
+
+  order: {
+    rows: catering.order.rows.map((row) =>
+      row.label === "価格"
+        ? { ...row, lines: [`${regularPrice.regularLabel} ${regularPrice.regular}${regularPrice.unit}`] }
+        : row,
+    ),
+  },
+};
+
+/** LP の一覧。フォームのページ・送信完了ページから、見ていた LP へ戻すのに使う（components/catering/ReturnLink.tsx） */
+export const cateringLps: readonly CateringLpContent[] = [catering, cateringWholesome];

@@ -4,7 +4,7 @@ import { delivery } from "@/content/delivery";
 
 /**
  * トップ / Delivery（お弁当のケータリング・デリバリー）/ Events（出店・イベント）。/sitemap.xml として配信される。
- * 広告の誘導先（/catering 以下）は検索結果に出さないので、ここには載せない
+ * 広告の誘導先（/catering 以下と、/lp 以下の広告ごとの LP）は検索結果に出さないので、ここには載せない
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   return [

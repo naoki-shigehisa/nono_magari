@@ -1,6 +1,6 @@
 # nono_magari
 
-朝ごはん屋「野々」と「野々酒場」のサイト。[Next.js](https://nextjs.org)（App Router）+ Tailwind CSS で構成された静的サイトです。トップ（朝 / 夜）のほかに、出店・イベントの記録（`/events`）、お弁当のケータリング・デリバリー（`/delivery`）、広告の誘導先の LP（`/catering`）があります。
+朝ごはん屋「野々」と「野々酒場」のサイト。[Next.js](https://nextjs.org)（App Router）+ Tailwind CSS で構成された静的サイトです。トップ（朝 / 夜）のほかに、出店・イベントの記録（`/events`）、お弁当のケータリング・デリバリー（`/delivery`）、広告の誘導先の LP（`/catering`、1月用の `/lp/catering_wholesome`）があります。
 
 ## 開発
 
@@ -51,13 +51,14 @@ content/       文言・データ。日々の更新はここだけで済むよ�
   night.ts       酒場: 同上
   events.ts      出店・イベントのページの文言と、実績
   delivery.ts    お弁当のケータリング・デリバリーのページの文言・検索向けの設定と、お届けの実績
-  catering.ts    お弁当の価格・条件・フォームの URL と、LP（/catering）の文言
+  catering.ts    お弁当の価格・条件・フォームの URL と、LP（/catering、/lp/catering_wholesome）の文言
   types.ts       上記の型定義
   index.ts       まとめて export
 
 lib/
   layout.ts      セクション共通の幅と左右余白
   seo.ts         構造化データの小さな道具（絶対 URL、パンくず）
+  catering-lp.ts 弁当ケータリングの LP のメタデータ（どの LP も、検索結果に出さない設定にする）
 ```
 
 ### 方針
@@ -145,10 +146,11 @@ Instagram 広告の誘導先。トップや `/events`・`/delivery` とは別の
 | パス | 役割 |
 |---|---|
 | `/catering` | LP 本体 |
+| `/lp/catering_wholesome` | 1月用の LP。期間限定の価格を出さず、新年の呼びかけを添えたもの（下の「広告ごとの LP」） |
 | `/catering/apply` | 簡易フォーム（空き日・お見積もりの確認）を埋め込んだページ。ご注文フォームへはテキストリンクで案内 |
 | `/catering/thanks` | 送信完了ページ（ここで送信完了を計測する） |
 
-- **検索結果には出さない。** `/catering` 以下の 3 ページは、各ページの `metadata` の `robots` で `noindex` にしていて、`/sitemap.xml` にも載せていない（検索から来る人には `/delivery` を見せる）。`robots.txt` では止めていない（止めると `noindex` を読んでもらえないため）。
+- **検索結果には出さない。** `/catering` 以下の 3 ページと `/lp/catering_wholesome` は、各ページの `metadata` の `robots` で `noindex` にしていて、`/sitemap.xml` にも載せていない（検索から来る人には `/delivery` を見せる）。`robots.txt` では止めていない（止めると `noindex` を読んでもらえないため）。
 - 文言・価格・条件・フォームの URL は `content/catering.ts`。ファーストビューの文言は広告のクリエイティブ（`../docs/catering/cr_1_2.webp`）と一字一句同じにしている。
 - 写真は `public/catering/` に置く。
   - `bento.webp` … ファーストビューの弁当。**背景を透明に切り抜いた画像**で、木目の上に影を付けて置いている。差し替えたら `content/catering.ts` の `heroImage` の縦横も直す。
@@ -175,3 +177,16 @@ Instagram 広告の誘導先。トップや `/events`・`/delivery` とは別の
 
 - 送信の検知は、フォームの iframe の `load` 2 回目を「送信した」とみなす方法（`components/catering/ApplyForm.tsx`）。**Google フォームが 1 ページ構成であることが前提**で、フォームにセクション（改ページ）を足すと誤検知する。
 - ボタンのクリックは `catering_contact_start`（GA4）/ `Contact`（Meta）で数える。`method` は `form`（簡易フォーム。`/catering/apply` を開いたときに送る）/ `instagram_dm` / `form_direct` / `order_form`（ご注文フォーム）、`position` は `hero` / `example`（実例の最後）/ `bottom` / `sticky` / `apply` / `order` / `delivery`（`/delivery` に置いたボタン・リンク）。1 セッションで `method` ごとに 1 回だけ送る。
+
+### 広告ごとの LP（/lp/catering_wholesome）
+
+広告を月ごと・クリエイティブごとに出し分けるための LP。見た目と組み立ては `/catering` と同じ（`components/catering/CateringLp.tsx`、layout も `/catering` のものを使う）で、**LP ごとに変わるところだけ**を `content/catering.ts` に持っている。お届け実績・お弁当のこと・ご注文の条件・ご注文の流れ・フォーム（`/catering/apply`・`/catering/thanks`）は、どの LP も共通。
+
+- `/lp/catering_wholesome` の中身は `content/catering.ts` の `cateringWholesome`（1月用）。`/catering` と違うのは次のところ。
+  - ファーストビューと「ご注文について」に、期間限定の価格（12月まで 1,300円）を出さず、通常の価格（1人 1,800円）だけを書く。
+  - 新年の呼びかけ（`hero.occasion`）が、ファーストビューの弁当の写真の下と、ページの終わりに出る。タイトルと説明文（`meta`）にも入れている。
+  - ボタンの下の DM の文例の日付（`ctaNotes` に渡す文字列）。
+- ファーストビューの見出し・リード・数字は `/catering` と同じにしてある。この LP に合わせた広告を作ったら、`cateringWholesome.hero` をその文言と一字一句同じに揃える。
+- フォームのページ・送信完了ページの「戻る」は、見ていた LP に戻る（LP を開いたときにセッションへおぼえる。`components/catering/PageTracker.tsx` → `ReturnLink.tsx`）。
+- 計測は `/catering` と同じ（Meta ピクセルも読み込まれる）。どの広告から来たかは、広告の URL に付けた `utm_*` で見分ける。
+- LP をもう 1 枚足すときは、`content/catering.ts` に `CateringLpContent`（`content/types.ts`）の形で中身を足して `cateringLps` に加え、`app/lp/catering_wholesome/` と同じ 2 ファイル（`layout.tsx`・`page.tsx`）を新しい URL のフォルダに置く。

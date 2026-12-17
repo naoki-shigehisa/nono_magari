@@ -1,5 +1,6 @@
 "use client";
 import type { MouseEvent, ReactNode } from "react";
+import type { CateringLpContent } from "@/content";
 import { catering } from "@/content/catering";
 import { rememberFormPosition, track, type ContactMethod, type CtaPosition } from "@/lib/analytics";
 
@@ -166,11 +167,17 @@ export function CtaPair({ position, tone }: { position: CtaPosition; tone?: CtaT
   );
 }
 
-/** ボタン群の下に小さく添える行（所要時間・DM の文例・キャンセル無料） */
-export function CtaNotes({ className = "" }: { className?: string }) {
+/** ボタン群の下に小さく添える行（所要時間・DM の文例・キャンセル無料）。DM の文例が LP ごとに違うので、LP から渡す */
+export function CtaNotes({
+  notes,
+  className = "",
+}: {
+  notes: CateringLpContent["cta"]["notes"];
+  className?: string;
+}) {
   return (
     <ul className={`space-y-1 text-[0.6875rem] leading-[1.7] tracking-[0.04em] ${className}`}>
-      {catering.cta.notes.map((chunks) => (
+      {notes.map((chunks) => (
         <li key={chunks[0]}>
           {chunks.map((chunk) => (
             <span key={chunk} className="inline-block">
