@@ -8,6 +8,7 @@
 npm install
 npm run dev     # http://localhost:3000
 npm run lint
+npm test        # 計測（lib/analytics.ts）のテスト。Node 22.18 以上で動く
 npm run build
 ```
 
@@ -177,6 +178,8 @@ Instagram 広告の誘導先。トップや `/events`・`/delivery` とは別の
 
 - 送信の検知は、フォームの iframe の `load` 2 回目を「送信した」とみなす方法（`components/catering/ApplyForm.tsx`）。**Google フォームが 1 ページ構成であることが前提**で、フォームにセクション（改ページ）を足すと誤検知する。
 - ボタンのクリックは `catering_contact_start`（GA4）/ `Contact`（Meta）で数える。`method` は `form`（簡易フォーム。`/catering/apply` を開いたときに送る）/ `instagram_dm` / `form_direct` / `order_form`（ご注文フォーム）、`position` は `hero` / `example`（実例の最後）/ `bottom` / `sticky` / `apply` / `order` / `delivery`（`/delivery` に置いたボタン・リンク）。1 セッションで `method` ごとに 1 回だけ送る。
+- 送信完了は `generate_lead`（GA4）/ `Lead`（Meta）。`/catering/thanks` を、送信済みの印（`ApplyForm` が付ける）つきで開いたときに 1 回だけ送る。
+- **タグは、ページを開いた少しあとに入る。** タグ本体（`fbq` / `gtag`）を差し込む `next/script` は、ページ側の effect よりあとに動くので、ページを開いてすぐ送るイベント（`/catering/apply` の `Contact`、`/catering/thanks` の `Lead`）は、その時点では渡す相手がいない。`lib/analytics.ts` の `track()` は、イベントをいったん積んでおき、タグが入りしだい渡す（0.1 秒ごとに確かめ、10 秒入らなければあきらめる）。「送った」の印（sessionStorage）は、Meta か GA4 のどちらかへ実際に渡せたときに動かすので、渡す前にページを離れた場合は、次の機会にもう一度送れる。`window.fbq` / `window.gtag` を自前で先に定義してはいけない（Meta のスニペットは、`fbq` がすでにあると本体を読み込まない）。
 
 ### 広告ごとの LP（/lp/catering_wholesome）
 
