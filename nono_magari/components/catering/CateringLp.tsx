@@ -1,6 +1,6 @@
 import { Fragment, type CSSProperties } from "react";
 import Image from "next/image";
-import { site } from "@/content";
+import { site, type CateringLpContent } from "@/content";
 import { catering } from "@/content/catering";
 import { CateringHeader } from "./CateringHeader";
 import { CtaNotes, CtaPair, OrderFormLink } from "./Cta";
@@ -38,12 +38,17 @@ function Chunks({ chunks }: { chunks: readonly string[] }) {
   );
 }
 
+/** ファーストビューで大きく出す価格の数字。期間限定の価格があればそれを、なければ通常の価格を出す */
+const PRICE = "text-[clamp(2.25rem,11.3vw,2.75rem)] leading-none font-bold tracking-[0.08em]";
+
 /**
  * ファーストビュー。広告のクリエイティブ（CR）と同じ順番・同じ文言で、
  * 見た目も CR に合わせて、木の天板に弁当を置いている。木目を使うのはここだけ。
  */
-function Hero() {
-  const { hero, heroImage } = catering;
+function Hero({ lp }: { lp: CateringLpContent }) {
+  const { heroImage } = catering;
+  const { hero } = lp;
+  const { price } = hero;
   return (
     <section className={`${css.sunlit} pb-10`}>
       <CateringHeader />
@@ -71,21 +76,34 @@ function Hero() {
       </div>
 
       <div className={`${COLUMN} mt-5 text-center`}>
-        <p className="text-sm tracking-[0.2em] [text-indent:0.2em]">{hero.price.until}</p>
-        <p className="mt-0.5 flex items-baseline justify-center gap-3 whitespace-nowrap">
-          <span className="text-base tracking-[0.12em]">
-            {hero.price.regularLabel}
-            {hero.price.regular}
-            {hero.price.unit}
-          </span>
-          <span aria-hidden="true">→</span>
-          <span>
-            <strong className="text-[clamp(2.25rem,11.3vw,2.75rem)] leading-none font-bold tracking-[0.08em]">
-              {hero.price.campaign}
-            </strong>
-            <span className="text-lg">{hero.price.unit}</span>
-          </span>
-        </p>
+        {hero.occasion && (
+          <p className="text-[0.9375rem] tracking-[0.2em] [text-indent:0.2em]">{hero.occasion}</p>
+        )}
+        {price.campaign ? (
+          <>
+            <p className="text-sm tracking-[0.2em] [text-indent:0.2em]">{price.until}</p>
+            <p className="mt-0.5 flex items-baseline justify-center gap-3 whitespace-nowrap">
+              <span className="text-base tracking-[0.12em]">
+                {price.regularLabel}
+                {price.regular}
+                {price.unit}
+              </span>
+              <span aria-hidden="true">→</span>
+              <span>
+                <strong className={PRICE}>{price.campaign}</strong>
+                <span className="text-lg">{price.unit}</span>
+              </span>
+            </p>
+          </>
+        ) : (
+          <p className="mt-0.5 flex items-baseline justify-center gap-3 whitespace-nowrap">
+            <span className="text-base tracking-[0.12em]">{price.regularLabel}</span>
+            <span>
+              <strong className={PRICE}>{price.regular}</strong>
+              <span className="text-lg">{price.unit}</span>
+            </span>
+          </p>
+        )}
 
         <ul className="mt-3 grid grid-cols-[1fr_0.8fr_1.15fr] divide-x divide-[#fbf7ea]/55">
           {hero.facts.map((fact, i) => (
@@ -94,7 +112,7 @@ function Hero() {
                 <span
                   key={line.text}
                   className={
-                    "large" in line && line.large
+                    line.large
                       ? "text-[1.0625rem] font-bold tracking-[0.12em] whitespace-nowrap"
                       : "text-[0.6875rem] tracking-[0.08em] whitespace-nowrap"
                   }
@@ -108,7 +126,7 @@ function Hero() {
 
         <div className="mt-5">
           <CtaPair position="hero" />
-          <CtaNotes className="mt-4" />
+          <CtaNotes notes={lp.cta.notes} className="mt-4" />
         </div>
       </div>
     </section>
@@ -233,14 +251,15 @@ function About() {
   );
 }
 
-function Order() {
+/** 表（価格・ご注文数など）だけは LP ごとに持つ（期間限定の価格を出す LP と、出さない LP がある） */
+function Order({ lp }: { lp: CateringLpContent }) {
   const { order } = catering;
   const policy = order.cancelPolicy;
   return (
     <section className={`${COLUMN} py-16 border-t border-[#3d2a1a]/10`}>
       <h2 className={css.heading}>{order.title}</h2>
       <dl className="mt-8 text-[0.9375rem] leading-[1.9] tracking-[0.06em]">
-        {order.rows.map((row) => (
+        {lp.order.rows.map((row) => (
           <div key={row.label} className="grid grid-cols-[6.5em_1fr] gap-3 py-4 border-b border-[#3d2a1a]/10">
             <dt className="opacity-70">{row.label}</dt>
             <dd>
@@ -352,29 +371,37 @@ function Nono() {
 /** 生成りの面（本文） */
 const PAPER = "bg-[#f6f1e6] text-[#3d2a1a]";
 
-/** 弁当ケータリングの LP 本体（/catering） */
-export function CateringLp() {
-  const { hero } = catering;
+/**
+ * 弁当ケータリングの LP 本体。/catering と、広告ごとの LP（/lp/catering_wholesome）で同じものを使い、
+ * LP ごとに変わるところ（content/catering.ts）だけを lp で受け取る
+ */
+export function CateringLp({ lp }: { lp: CateringLpContent }) {
+  const { hero } = lp;
   return (
     <>
       <main>
-        <Hero />
+        <Hero lp={lp} />
 
         {/* 木目はファーストビューだけ。ここから下は生成りの面で続ける */}
         <div className={PAPER}>
           <Example />
           <About />
-          <Order />
+          <Order lp={lp} />
           <Flow />
           <Nono />
 
           <section className={`${COLUMN} py-16 border-t border-[#3d2a1a]/10 text-center`}>
+            {hero.occasion && (
+              <p className="mb-5 text-[0.8125rem] tracking-[0.2em] [text-indent:0.2em] opacity-80">
+                {hero.occasion}
+              </p>
+            )}
             <p className="text-xl leading-[1.8] tracking-[0.2em] [text-indent:0.2em]">
               <Lines lines={hero.heading} />
             </p>
             <div className="mt-8">
               <CtaPair position="bottom" tone="paper" />
-              <CtaNotes className="mt-4" />
+              <CtaNotes notes={lp.cta.notes} className="mt-4" />
             </div>
           </section>
         </div>
