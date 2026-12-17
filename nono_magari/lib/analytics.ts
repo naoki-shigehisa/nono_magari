@@ -6,6 +6,8 @@
  * ページ側からは `track("contact_start", { method, position })` / `track("lead")` を呼ぶだけ。
  * タグ本体の読み込みは、GA4 が components/GoogleAnalytics.tsx（サイト全体）、
  * Meta ピクセルが components/catering/MetaPixel.tsx（弁当ケータリングの LP だけ）。
+ * タグはページの読み込みより少し遅れて入るので、それまでに呼ばれたイベントは、入るまで待ってから渡す
+ * （下の「送信」）。テストは lib/analytics.test.mjs（`npm test`）。
  *
  * ID は環境変数で渡す（ビルド時に埋め込まれる）:
  *   NEXT_PUBLIC_META_PIXEL_ID       例: 123456789012345
@@ -77,7 +79,7 @@ function removeSession(key: string) {
   }
 }
 
-/** sessionStorage が使えないときの代わり（ページを読み込み直すまでの間だけ有効） */
+/** このページで送ったイベントの控え。sessionStorage が使えないときの代わり（ページを読み込み直すまでの間だけ有効） */
 const memory = new Set<string>();
 
 /* ---------- UTM ---------- */
@@ -120,15 +122,9 @@ export function getUtm(): Utm {
 
 /* ---------- フォーム送信済みの印 / フォームボタンを押した場所 ---------- */
 
+/** フォームを送信した印。送信完了ページで track("lead") が見て、タグへ渡せたら消す */
 export function markSubmitted() {
   writeSession(KEY.submitted, "1");
-}
-
-/** 印があれば消して true を返す。再読み込みや直接開いたときは false */
-export function consumeSubmitted(): boolean {
-  if (readSession(KEY.submitted) !== "1") return false;
-  removeSession(KEY.submitted);
-  return true;
 }
 
 /** フォームのボタン（LP の「フォームでお見積り」、/delivery の「空き日・お見積もりを確認」）を押した場所。/catering/apply を開いたときの Contact に付ける */
@@ -175,30 +171,116 @@ function newEventId(): string {
   });
 }
 
-function sendMeta(name: string, params: Record<string, unknown>, eventID: string) {
-  if (DEBUG) console.info("[analytics] meta", name, params, { eventID }, META_PIXEL_ID ? "" : "(ID 未設定: 送信なし)");
-  if (!META_PIXEL_ID || typeof window.fbq !== "function") return;
-  try {
-    window.fbq("track", name, params, { eventID });
-  } catch {
-    /* 計測の失敗で画面を止めない */
+/*
+ * タグ（window.fbq / window.gtag）は、ページを読み込んだ少しあとに入る（next/script の afterInteractive は、
+ * ページ側の effect よりあとに動く）。ページを開いてすぐ送るイベントは、その時点では渡す相手がいないので、
+ * いったん下の queue に積み、タグが入りしだい渡す。ボタンを押したときのように、もう入っていれば、その場で渡す。
+ *
+ * 「送った」の印（sessionStorage）は、どちらかのタグへ実際に渡せたときに動かす。渡す前にページを離れた
+ * ときは印が動かないので、次の機会にもう一度送れる。
+ *
+ * window.fbq / window.gtag / dataLayer を、ここで先に定義してはいけない。Meta のスニペットは fbq が
+ * すでにあると本体（fbevents.js）を読み込まない。gtag も、初期化より前に積んだイベントの扱いを確かめていない。
+ */
+
+/** タグが入ったかを確かめる間隔（ミリ秒） */
+const POLL_INTERVAL_MS = 100;
+/** タグが入らないとき（広告ブロックなど）に、あきらめるまでの時間（ミリ秒） */
+const GIVE_UP_MS = 10_000;
+
+/** 送り先（Meta / GA4）ひとつへ渡す。タグがまだ入っていなければ、何もせず false を返す */
+type Deliver = () => boolean;
+
+type Pending = {
+  /** 同じイベントを重ねて積まないための名前（sessionStorage の印と同じ） */
+  key: string;
+  /** まだ渡せていない送り先 */
+  waiting: Deliver[];
+  /** 送り先のどれかに初めて渡せたときに、1 回だけ呼ぶ（印を付ける・消す） */
+  onSent: () => void;
+  sent: boolean;
+  /** この時刻（Date.now()）になっても渡せない送り先は、あきらめる */
+  deadline: number;
+};
+
+let queue: Pending[] = [];
+let timer: number | undefined;
+
+/**
+ * 積んであるイベントを、タグが入っている送り先へ渡す。
+ * 渡し終えたものと、時間切れのものを外し、空になったらタイマーを止める。
+ */
+function flush() {
+  const now = Date.now();
+  queue = queue.filter((item) => {
+    item.waiting = item.waiting.filter((deliver) => {
+      if (!deliver()) return true;
+      if (!item.sent) {
+        item.sent = true;
+        item.onSent();
+      }
+      return false;
+    });
+    return item.waiting.length > 0 && now < item.deadline;
+  });
+  if (queue.length === 0 && timer !== undefined) {
+    window.clearInterval(timer);
+    timer = undefined;
   }
 }
 
-function sendGa(name: string, params: Record<string, unknown>, eventID: string) {
+/** いま渡せる送り先にはその場で渡し、残りはタグが入るのを待つ */
+function enqueue(key: string, delivers: (Deliver | null)[], onSent: () => void) {
+  const waiting = delivers.filter((deliver) => deliver !== null);
+  // 送り先がひとつも無い（ID が未設定）ときは、待たずに「送った」ものとして扱う
+  if (waiting.length === 0) {
+    onSent();
+    return;
+  }
+  queue.push({ key, waiting, onSent, sent: false, deadline: Date.now() + GIVE_UP_MS });
+  flush();
+  if (queue.length > 0 && timer === undefined) timer = window.setInterval(flush, POLL_INTERVAL_MS);
+}
+
+const isQueued = (key: string) => queue.some((item) => item.key === key);
+
+/** Meta ピクセルへの渡し方。ID が未設定なら null（送るものなし） */
+function toMeta(name: string, params: Record<string, unknown>, eventID: string): Deliver | null {
+  if (DEBUG) console.info("[analytics] meta", name, params, { eventID }, META_PIXEL_ID ? "" : "(ID 未設定: 送信なし)");
+  if (!META_PIXEL_ID) return null;
+  return () => {
+    if (typeof window.fbq !== "function") return false;
+    try {
+      window.fbq("track", name, params, { eventID });
+    } catch {
+      /* 計測の失敗で画面を止めない */
+    }
+    return true;
+  };
+}
+
+/** GA4 への渡し方。ID が未設定なら null（送るものなし） */
+function toGa(name: string, params: Record<string, unknown>, eventID: string): Deliver | null {
   const payload = { ...params, ...getUtm(), event_id: eventID };
   if (DEBUG) console.info("[analytics] ga4", name, payload, GA_MEASUREMENT_ID ? "" : "(ID 未設定: 送信なし)");
-  if (!GA_MEASUREMENT_ID || typeof window.gtag !== "function") return;
-  try {
-    window.gtag("event", name, payload);
-  } catch {
-    /* 計測の失敗で画面を止めない */
-  }
+  if (!GA_MEASUREMENT_ID) return null;
+  return () => {
+    if (typeof window.gtag !== "function") return false;
+    try {
+      window.gtag("event", name, payload);
+    } catch {
+      /* 計測の失敗で画面を止めない */
+    }
+    return true;
+  };
 }
 
 /**
- * イベントを送る。実際に送った（または開発時に送るはずだった）とき true を返す。
- * contact_start は、1 セッションで method ごとに 1 回だけ送る。
+ * イベントを送る。今回あたらしく送るとき true、すでに送ってある（または送るものが無い）とき false を返す。
+ * タグがまだ入っていなければ、入りしだい送る（そのときも true を返す）。
+ * - contact_start: 1 セッションで method ごとに 1 回だけ送る。
+ * - lead: フォーム送信済みの印（markSubmitted）があるときだけ送り、渡せたら印を消す
+ *   （再読み込みや、完了ページを直接開いたときには送らない）。
  */
 export function track<K extends keyof EventMap>(
   ...args: EventMap[K] extends undefined ? [name: K] : [name: K, params: EventMap[K]]
@@ -208,22 +290,27 @@ export function track<K extends keyof EventMap>(
 
   if (name === "contact_start" && params) {
     const key = KEY.contactSent(params.method);
-    if (memory.has(key) || readSession(key) === "1") return false;
-    memory.add(key);
-    writeSession(key, "1");
+    if (memory.has(key) || readSession(key) === "1" || isQueued(key)) return false;
 
     const eventID = newEventId();
     const data: Record<string, unknown> = { method: params.method };
     if (params.position) data.position = params.position;
-    sendMeta("Contact", data, eventID);
-    sendGa("catering_contact_start", data, eventID);
+    enqueue(key, [toMeta("Contact", data, eventID), toGa("catering_contact_start", data, eventID)], () => {
+      memory.add(key);
+      writeSession(key, "1");
+    });
     return true;
   }
 
   if (name === "lead") {
+    const key = KEY.submitted;
+    if (memory.has(key) || readSession(key) !== "1" || isQueued(key)) return false;
+
     const eventID = newEventId();
-    sendMeta("Lead", {}, eventID);
-    sendGa("generate_lead", { method: "form" }, eventID);
+    enqueue(key, [toMeta("Lead", {}, eventID), toGa("generate_lead", { method: "form" }, eventID)], () => {
+      memory.add(key);
+      removeSession(key);
+    });
     return true;
   }
 
