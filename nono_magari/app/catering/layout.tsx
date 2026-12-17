@@ -6,7 +6,7 @@ import css from "@/components/catering/catering.module.css";
  * /catering 以下（弁当ケータリングの LP）だけに効く設定。
  * 広告のクリエイティブに合わせた明朝体と木目の背景、Meta ピクセルをここで読み込む。
  * トップや /events・/delivery には影響しない（GA4 だけは app/layout.tsx でサイト全体に入れている）。
- * 広告ごとの LP（/lp/catering_wholesome）も、この layout をそのまま使っている。
+ * 広告ごとの LP（/lp 以下。app/lp/[slug]）も、この layout をそのまま使っている。
  */
 const mincho = Shippori_Mincho({
   variable: "--font-catering-mincho",
