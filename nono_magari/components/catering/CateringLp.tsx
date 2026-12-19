@@ -38,8 +38,42 @@ function Chunks({ chunks }: { chunks: readonly string[] }) {
   );
 }
 
-/** ファーストビューで大きく出す価格の数字。期間限定の価格があればそれを、なければ通常の価格を出す */
+type HeroContent = CateringLpContent["hero"];
+
+/** ファーストビューで大きく出す価格の数字 */
 const PRICE = "text-[clamp(2.25rem,11.3vw,2.75rem)] leading-none font-bold tracking-[0.08em]";
+
+/** ファーストビューの価格。期間限定の価格があれば「通常 → 期間限定」の形で、なければ通常の価格だけを大きく出す */
+function HeroPrice({ price }: { price: NonNullable<HeroContent["price"]> }) {
+  if (!price.campaign) {
+    return (
+      <p className="mt-0.5 flex items-baseline justify-center gap-3 whitespace-nowrap">
+        <span className="text-base tracking-[0.12em]">{price.regularLabel}</span>
+        <span>
+          <strong className={PRICE}>{price.regular}</strong>
+          <span className="text-lg">{price.unit}</span>
+        </span>
+      </p>
+    );
+  }
+  return (
+    <>
+      <p className="text-sm tracking-[0.2em] [text-indent:0.2em]">{price.until}</p>
+      <p className="mt-0.5 flex items-baseline justify-center gap-3 whitespace-nowrap">
+        <span className="text-base tracking-[0.12em]">
+          {price.regularLabel}
+          {price.regular}
+          {price.unit}
+        </span>
+        <span aria-hidden="true">→</span>
+        <span>
+          <strong className={PRICE}>{price.campaign}</strong>
+          <span className="text-lg">{price.unit}</span>
+        </span>
+      </p>
+    </>
+  );
+}
 
 /**
  * ファーストビュー。広告のクリエイティブ（CR）と同じ順番・同じ文言で、
@@ -48,7 +82,6 @@ const PRICE = "text-[clamp(2.25rem,11.3vw,2.75rem)] leading-none font-bold track
 function Hero({ lp }: { lp: CateringLpContent }) {
   const { heroImage } = catering;
   const { hero } = lp;
-  const { price } = hero;
   return (
     <section className={`${css.sunlit} pb-10`}>
       <CateringHeader />
@@ -76,35 +109,24 @@ function Hero({ lp }: { lp: CateringLpContent }) {
       </div>
 
       <div className={`${COLUMN} mt-5 text-center`}>
+        {/*
+          弁当の下は、CR と同じ順番で、呼びかけ → ご予約の案内 → 価格 → 数字。どれも、書いてある LP でだけ出る。
+          呼びかけは 1 行に収める（幅 320px の画面では、15 文字が入るように文字を少し小さくする）
+        */}
         {hero.occasion && (
-          <p className="text-[0.9375rem] tracking-[0.2em] [text-indent:0.2em]">{hero.occasion}</p>
+          <p className="text-[min(0.9375rem,4.5vw)] tracking-[0.2em] [text-indent:0.2em]">{hero.occasion}</p>
         )}
-        {price.campaign ? (
-          <>
-            <p className="text-sm tracking-[0.2em] [text-indent:0.2em]">{price.until}</p>
-            <p className="mt-0.5 flex items-baseline justify-center gap-3 whitespace-nowrap">
-              <span className="text-base tracking-[0.12em]">
-                {price.regularLabel}
-                {price.regular}
-                {price.unit}
-              </span>
-              <span aria-hidden="true">→</span>
-              <span>
-                <strong className={PRICE}>{price.campaign}</strong>
-                <span className="text-lg">{price.unit}</span>
-              </span>
-            </p>
-          </>
-        ) : (
-          <p className="mt-0.5 flex items-baseline justify-center gap-3 whitespace-nowrap">
-            <span className="text-base tracking-[0.12em]">{price.regularLabel}</span>
-            <span>
-              <strong className={PRICE}>{price.regular}</strong>
-              <span className="text-lg">{price.unit}</span>
-            </span>
+        {hero.notice && (
+          <p className="mt-1 text-[clamp(1.125rem,5.8vw,1.375rem)] font-bold leading-[1.5] tracking-[0.24em] [text-indent:0.24em]">
+            {hero.notice}
           </p>
         )}
+        {hero.price && <HeroPrice price={hero.price} />}
 
+        {/*
+          数字の列。列の幅は中身に合わせて広がるので、真ん中の列の語が長い LP（「おひとり」）でも並ぶ。
+          幅 355px より狭い画面では 3 列が入りきらないので、文字を画面の幅に合わせて少し小さくする
+        */}
         <ul className="mt-3 grid grid-cols-[1fr_0.8fr_1.15fr] divide-x divide-[#fbf7ea]/55">
           {hero.facts.map((fact, i) => (
             <li key={i} className="flex flex-col justify-center gap-0.5 px-1">
@@ -113,8 +135,8 @@ function Hero({ lp }: { lp: CateringLpContent }) {
                   key={line.text}
                   className={
                     line.large
-                      ? "text-[1.0625rem] font-bold tracking-[0.12em] whitespace-nowrap"
-                      : "text-[0.6875rem] tracking-[0.08em] whitespace-nowrap"
+                      ? "text-[min(1.0625rem,4.8vw)] font-bold tracking-[0.12em] whitespace-nowrap"
+                      : "text-[min(0.6875rem,3.1vw)] tracking-[0.08em] whitespace-nowrap"
                   }
                 >
                   {line.text}
@@ -372,7 +394,7 @@ function Nono() {
 const PAPER = "bg-[#f6f1e6] text-[#3d2a1a]";
 
 /**
- * 弁当ケータリングの LP 本体。/catering と、広告ごとの LP（/lp/catering_wholesome）で同じものを使い、
+ * 弁当ケータリングの LP 本体。/catering と、広告ごとの LP（/lp 以下）で同じものを使い、
  * LP ごとに変わるところ（content/catering.ts）だけを lp で受け取る
  */
 export function CateringLp({ lp }: { lp: CateringLpContent }) {

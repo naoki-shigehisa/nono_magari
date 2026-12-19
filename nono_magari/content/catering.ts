@@ -1,12 +1,12 @@
 import { site } from "./site";
-import type { CateringLpContent } from "./types";
+import type { CateringAdLpContent, CateringLpContent } from "./types";
 
 /**
- * 弁当ケータリングの LP（/catering 以下と、/lp/catering_wholesome）の文言とリンク。
+ * 弁当ケータリングの LP（/catering 以下と、/lp 以下の広告ごとの LP）の文言とリンク。
  * 価格・条件・注意事項の更新は、このファイルだけで済むようにしている。
  *
  * - LP は広告ごとに持つ。catering が /catering（と、どの LP でも使う中身）、
- *   ファイルの終わりの cateringWholesome が 1月用の LP（/lp/catering_wholesome）。
+ *   ファイルの終わりの cateringAdLps が、/lp 以下の LP（訴求ごとに 1 枚。ここに足せばページができる）。
  * - hero の文言は Instagram 広告のクリエイティブ（CR）と一字一句同じにしている。
  *   広告を差し替えるときは、ここも同じ文言に揃える。
  * - notes / cancelPolicy は、ご注文フォーム（Google フォーム）に書かれている文面に合わせている。
@@ -309,6 +309,8 @@ export const catering = {
   },
 } as const;
 
+/* ---------- 広告ごとの LP（/lp 以下） ---------- */
+
 /** 1 人あたりの通常価格（期間限定の価格がないときの書き方） */
 const regularPrice = {
   regularLabel: "1人",
@@ -316,18 +318,43 @@ const regularPrice = {
   unit: catering.hero.price.unit,
 } as const;
 
+/** ファーストビューの数字のうち、どの訴求でも変わらない列（おかずの品数・ご注文数） */
+const [dishesFact, , minimumFact] = catering.hero.facts;
+
 /**
- * 1月用の LP（/lp/catering_wholesome）。/catering と違うところだけをここに書き、
- * ほか（お届け実績・お弁当のこと・ご注文の条件・ご注文の流れ・フォーム）は catering のものを使う。
+ * 1月からの LP に共通のところ。期間限定の価格（12月まで 1,300円）は出さないので、
+ * 「ご注文について」の価格は通常の価格だけにし、ボタンの下の DM の文例は 1月の日付にする
+ */
+const january = {
+  cta: { notes: ctaNotes("1/22・15人・新宿") },
+  order: {
+    rows: catering.order.rows.map((row) =>
+      row.label === "価格"
+        ? { ...row, lines: [`${regularPrice.regularLabel} ${regularPrice.regular}${regularPrice.unit}`] }
+        : row,
+    ),
+  },
+} satisfies Pick<CateringLpContent, "cta" | "order">;
+
+/**
+ * 広告ごとの LP を 1 枚つくる。slug が URL の終わりになる（/lp/<slug>）。
+ * /catering と違うところだけを書き、ほか（お届け実績・お弁当のこと・ご注文の流れ・フォーム）は catering のものを使う
+ */
+const adLp = (slug: string, lp: Omit<CateringLpContent, "paths">): CateringAdLpContent => ({
+  slug,
+  paths: { lp: `/lp/${slug}` },
+  ...lp,
+});
+
+/**
+ * /lp/catering_wholesome（1月用）。訴求は /catering と同じ「からだがよろこぶ、季節のお弁当。」
  *
- * - 期間限定の価格（12月まで 1,300円）は出さず、通常の価格だけを書く。
- * - 新年の呼びかけ（hero.occasion）は、ファーストビューの弁当の写真の下と、ページの終わりに出る。
  * - hero の見出し・リード・数字は /catering と同じ。この LP に合わせた広告を作ったら、
  *   その文言と一字一句同じに揃える。
+ * - 期間限定の価格の代わりに、通常の価格を大きく出す。
+ * - 新年の呼びかけ（hero.occasion）は、ファーストビューの弁当の写真の下と、ページの終わりに出る。
  */
-export const cateringWholesome: CateringLpContent = {
-  paths: { lp: "/lp/catering_wholesome" },
-
+const cateringWholesome = adLp("catering_wholesome", {
   meta: {
     title: `新年会に、季節のお弁当ケータリング | ${site.name}`,
     description:
@@ -340,16 +367,49 @@ export const cateringWholesome: CateringLpContent = {
     price: regularPrice,
   },
 
-  cta: { notes: ctaNotes("1/22・15人・新宿") },
+  ...january,
+});
 
-  order: {
-    rows: catering.order.rows.map((row) =>
-      row.label === "価格"
-        ? { ...row, lines: [`${regularPrice.regularLabel} ${regularPrice.regular}${regularPrice.unit}`] }
-        : row,
-    ),
+/**
+ * /lp/catering_variety（1月用）。訴求は「好みが分かれても、どれかは好き。」
+ * （大人数で頼んでも、肉・魚・野菜のどれかは口に合う）
+ *
+ * - hero は広告のクリエイティブ（../docs/catering/cr_catering_variety.webp）と一字一句同じ・同じ順番。
+ * - 価格は大きく出さず、数字の列の真ん中に書く。代わりに、ご予約の案内（hero.notice）を大きく出す。
+ * - 呼びかけ（hero.occasion）は、ファーストビューの弁当の写真の下と、ページの終わりに出る。
+ */
+const cateringVariety = adLp("catering_variety", {
+  meta: {
+    title: `新年会・キックオフ・撮影の日に、季節のお弁当ケータリング | ${site.name}`,
+    description:
+      "好みが分かれても、どれかは好き。肉も魚も野菜も、少しずつ。新年会・キックオフ・撮影の日に、季節のお弁当をお届けします。1月のご予約受付中。10名様からご注文いただけます。",
   },
-};
+
+  hero: {
+    heading: ["好みが分かれても、", "どれかは好き。"],
+    lead: ["肉も魚も野菜も、少しずつ。", "季節のお弁当をお届けします。"],
+    occasion: "新年会・キックオフ・撮影の日に",
+    notice: "1月のご予約受付中",
+    facts: [
+      dishesFact,
+      {
+        lines: [
+          { text: "おひとり", large: true },
+          { text: `${regularPrice.regular}${regularPrice.unit}`, large: true },
+        ],
+      },
+      minimumFact,
+    ],
+  },
+
+  ...january,
+});
+
+/**
+ * 広告ごとの LP の一覧。ここに入れた LP が、/lp/<slug> のページになる（app/lp/[slug]/page.tsx）。
+ * LP を足すときは、上と同じ形で 1 枚つくって、ここに加えるだけでよい
+ */
+export const cateringAdLps: readonly CateringAdLpContent[] = [cateringWholesome, cateringVariety];
 
 /** LP の一覧。フォームのページ・送信完了ページから、見ていた LP へ戻すのに使う（components/catering/ReturnLink.tsx） */
-export const cateringLps: readonly CateringLpContent[] = [catering, cateringWholesome];
+export const cateringLps: readonly CateringLpContent[] = [catering, ...cateringAdLps];

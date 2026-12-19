@@ -128,7 +128,10 @@ export type CateringLpContent = {
     lead: readonly string[];
     /** 弁当の写真の下と、ページの終わりに添える、季節の呼びかけ。省略可 */
     occasion?: string;
-    price: {
+    /** ご予約の案内（例: 1月のご予約受付中）。呼びかけのすぐ下に、ひとまわり大きく出す。省略可 */
+    notice?: string;
+    /** 大きく出す価格。価格を facts の 1 列として書く LP では省く */
+    price?: {
       /** 期間限定の価格の期限（例: 12月まで）。campaign と組で書く */
       until?: string;
       /** 価格の前に付ける語（通常 / 1人） */
@@ -150,3 +153,6 @@ export type CateringLpContent = {
     rows: readonly { label: string; lines: readonly string[] }[];
   };
 };
+
+/** 広告ごとの LP（/lp 以下）。slug が URL の終わりになる（/lp/<slug>） */
+export type CateringAdLpContent = CateringLpContent & { slug: string };

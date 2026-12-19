@@ -1,6 +1,6 @@
 /**
  * 計測（Meta ピクセル / GA4）をまとめたモジュール。イベントの送信は、弁当ケータリングの LP
- * （/catering 以下と /lp/catering_wholesome）と /delivery で使う
+ * （/catering 以下と、/lp 以下の広告ごとの LP）と /delivery で使う
  * （/delivery には Meta ピクセルを読み込んでいないので、そこからは GA4 だけに送られる）。
  *
  * ページ側からは `track("contact_start", { method, position })` / `track("lead")` を呼ぶだけ。
