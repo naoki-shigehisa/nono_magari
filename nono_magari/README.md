@@ -135,7 +135,7 @@ lib/
   - **季節の語** は `seasons` にまとめてあり、`season` を差し替えると、「こんな日に」（`scenes`）と説明文の語が入れ替わります（12〜1月は `seasons.newYear`、2〜3月は `seasons.spring`）。
   - 「価格とご注文」の見出しの下の文（事前予約制）は `order.lines`。条件そのものは `content/catering.ts` の `order.rows` です。
   - 構造化データは `app/delivery/page.tsx`。お弁当のケータリング・デリバリーを `Service`（提供する店・お届けの区・1 人あたりの通常価格・最少の注文数）として表し、パンくず（`BreadcrumbList`）と、ページに出している文と同じ「よくあるご質問」（`FAQPage`）を添えています。
-  - `/sitemap.xml` に載せています。SNS にリンクを貼ったときの画像は `/catering` と同じ `public/catering/og.jpg` です。
+  - 検索結果にいちばん出したいページなので、`/sitemap.xml` には、トップと同じいちばん高い優先度（`priority: 1`）で載せています（`app/sitemap.ts`）。SNS にリンクを貼ったときの画像は `/catering` と同じ `public/catering/og.jpg` です。
   - 同じ言葉で 2 つのページが競い合わないように、検索結果に出すのはこのページだけにして、`/catering` 以下は検索の対象から外しています（下の節）。
 - **お見積もり・ご注文の入口** は、ファーストビューと「価格とご注文」のボタン、ページの終わりの 3 行（お見積もり / ご注文フォーム / Instagram の DM）。お見積もりは `/catering/apply`（簡易フォーム）へ進みます。`/delivery` から進んだ人は、フォームのページ・送信完了ページの「戻る」が `/delivery` に戻ります（`components/catering/ReturnLink.tsx`）。
 - **計測** は `/catering` と同じ決まり（下の節）で、`position` が `delivery` になります。`/delivery` には Meta ピクセルを読み込んでいないので、ここで押されたぶんは GA4 だけに送られます。
