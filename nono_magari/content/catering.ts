@@ -68,8 +68,8 @@ export const catering = {
    */
   heroImage: {
     src: "/catering/bento.webp",
-    width: 1205,
-    height: 803,
+    width: 584,
+    height: 400,
     alt: "経木の箱に、ご飯と季節のおかずを詰めた野々のお弁当",
   },
 
