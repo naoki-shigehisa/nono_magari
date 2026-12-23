@@ -337,6 +337,26 @@ const january = {
 } satisfies Pick<CateringLpContent, "cta" | "order">;
 
 /**
+ * 1月の広告のうち、弁当の写真の下が同じもの（cr_catering_variety・cr_catering_asagohanya）に共通のところ。
+ * 価格は大きく出さず、数字の列の真ん中に書く。代わりに、ご予約の案内（notice）を大きく出す。
+ * 呼びかけ（occasion）は、ファーストビューの弁当の写真の下と、ページの終わりに出る
+ */
+const januaryBelowBento = {
+  occasion: "新年会・キックオフ・撮影の日に",
+  notice: "1月のご予約受付中",
+  facts: [
+    dishesFact,
+    {
+      lines: [
+        { text: "おひとり", large: true },
+        { text: `${regularPrice.regular}${regularPrice.unit}`, large: true },
+      ],
+    },
+    minimumFact,
+  ],
+} satisfies Pick<CateringLpContent["hero"], "occasion" | "notice" | "facts">;
+
+/**
  * 広告ごとの LP を 1 枚つくる。slug が URL の終わりになる（/lp/<slug>）。
  * /catering と違うところだけを書き、ほか（お届け実績・お弁当のこと・ご注文の流れ・フォーム）は catering のものを使う
  */
@@ -375,8 +395,7 @@ const cateringWholesome = adLp("catering_wholesome", {
  * （大人数で頼んでも、肉・魚・野菜のどれかは口に合う）
  *
  * - hero は広告のクリエイティブ（../docs/catering/cr_catering_variety.webp）と一字一句同じ・同じ順番。
- * - 価格は大きく出さず、数字の列の真ん中に書く。代わりに、ご予約の案内（hero.notice）を大きく出す。
- * - 呼びかけ（hero.occasion）は、ファーストビューの弁当の写真の下と、ページの終わりに出る。
+ * - 弁当の写真の下（呼びかけ・ご予約の案内・数字の列）は januaryBelowBento。
  */
 const cateringVariety = adLp("catering_variety", {
   meta: {
@@ -388,18 +407,30 @@ const cateringVariety = adLp("catering_variety", {
   hero: {
     heading: ["好みが分かれても、", "どれかは好き。"],
     lead: ["肉も魚も野菜も、少しずつ。", "季節のお弁当をお届けします。"],
-    occasion: "新年会・キックオフ・撮影の日に",
-    notice: "1月のご予約受付中",
-    facts: [
-      dishesFact,
-      {
-        lines: [
-          { text: "おひとり", large: true },
-          { text: `${regularPrice.regular}${regularPrice.unit}`, large: true },
-        ],
-      },
-      minimumFact,
-    ],
+    ...januaryBelowBento,
+  },
+
+  ...january,
+});
+
+/**
+ * /lp/catering_asagohanya（1月用）。訴求は「朝ごはん屋がつくる、季節のお弁当。」
+ * （つくっているのは、西荻窪の朝ごはん屋「野々」）
+ *
+ * - hero は広告のクリエイティブ（../docs/catering/cr_catering_asagohanya.webp）と一字一句同じ・同じ順番。
+ * - 弁当の写真の下（呼びかけ・ご予約の案内・数字の列）は、/lp/catering_variety の広告と同じ（januaryBelowBento）。
+ */
+const cateringAsagohanya = adLp("catering_asagohanya", {
+  meta: {
+    title: `朝ごはん屋がつくる、季節のお弁当ケータリング | ${site.name}`,
+    description:
+      "朝ごはん屋がつくる、季節のお弁当。西荻窪の朝ごはん屋「野々」が、旬の食材でおかずを10〜13品。新年会・キックオフ・撮影の日にお届けします。1月のご予約受付中。10名様からご注文いただけます。",
+  },
+
+  hero: {
+    heading: ["朝ごはん屋がつくる、", "季節のお弁当。"],
+    lead: ["西荻窪の朝ごはん屋「野々」が、", "旬の食材でおかずを10〜13品。"],
+    ...januaryBelowBento,
   },
 
   ...january,
@@ -409,7 +440,11 @@ const cateringVariety = adLp("catering_variety", {
  * 広告ごとの LP の一覧。ここに入れた LP が、/lp/<slug> のページになる（app/lp/[slug]/page.tsx）。
  * LP を足すときは、上と同じ形で 1 枚つくって、ここに加えるだけでよい
  */
-export const cateringAdLps: readonly CateringAdLpContent[] = [cateringWholesome, cateringVariety];
+export const cateringAdLps: readonly CateringAdLpContent[] = [
+  cateringWholesome,
+  cateringVariety,
+  cateringAsagohanya,
+];
 
 /** LP の一覧。フォームのページ・送信完了ページから、見ていた LP へ戻すのに使う（components/catering/ReturnLink.tsx） */
 export const cateringLps: readonly CateringLpContent[] = [catering, ...cateringAdLps];

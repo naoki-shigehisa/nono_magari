@@ -150,6 +150,7 @@ Instagram 広告の誘導先。トップや `/events`・`/delivery` とは別の
 | `/catering` | LP 本体 |
 | `/lp/catering_wholesome` | 1月用の LP。訴求は `/catering` と同じ「からだがよろこぶ、季節のお弁当。」（下の「広告ごとの LP」） |
 | `/lp/catering_variety` | 1月用の LP。訴求は「好みが分かれても、どれかは好き。」（同上） |
+| `/lp/catering_asagohanya` | 1月用の LP。訴求は「朝ごはん屋がつくる、季節のお弁当。」（同上） |
 | `/catering/apply` | 簡易フォーム（空き日・お見積もりの確認）を埋め込んだページ。ご注文フォームへはテキストリンクで案内 |
 | `/catering/thanks` | 送信完了ページ（ここで送信完了を計測する） |
 
@@ -191,13 +192,15 @@ Instagram 広告の誘導先。トップや `/events`・`/delivery` とは別の
 |---|---|---|
 | `/lp/catering_wholesome` | からだがよろこぶ、季節のお弁当。 | `/catering` と同じ（`../docs/catering/cr_1_2.webp`） |
 | `/lp/catering_variety` | 好みが分かれても、どれかは好き。 | `../docs/catering/cr_catering_variety.webp` |
+| `/lp/catering_asagohanya` | 朝ごはん屋がつくる、季節のお弁当。 | `../docs/catering/cr_catering_asagohanya.webp` |
 
 - **入口は 1 つ。** どの LP も `app/lp/[slug]/page.tsx` から出していて、`cateringAdLps` にある LP だけが、ビルドのときにページになる（一覧にない名前は 404）。
-- **LP ごとに書くのは、タイトル・説明文（`meta`）とファーストビュー（`hero`）。** `hero` は、元にした広告と一字一句同じ・同じ順番にする。弁当の写真の下は、上から順に次のものが、書いてあるときだけ出る。
+- **LP ごとに書くのは、タイトル・説明文（`meta`）とファーストビュー（`hero`）。** `hero` は、元にした広告と一字一句同じ・同じ順番にする。見出し（`heading`）は、いちばん長い行が狭い画面でも 1 行に収まるように、文字の大きさが自動で決まる（9 文字までの行なら、どの LP も同じ大きさ。10 文字の `/lp/catering_asagohanya` は、幅 393px より狭い画面でわずかに小さくなる）。弁当の写真の下は、上から順に次のものが、書いてあるときだけ出る。
   - `occasion` … 季節・場面の呼びかけ（例: 新年会・キックオフ・撮影の日に）。ページの終わりの見出しの上にも出る。
   - `notice` … ご予約の案内（例: 1月のご予約受付中）。呼びかけの下に、ひとまわり大きく出る。
-  - `price` … 大きく出す価格。`/lp/catering_wholesome` は通常の価格（1人 1,800円）を大きく出し、`/lp/catering_variety` は大きくは出さずに、数字の列の真ん中に「おひとり 1,800円」と書いている。
+  - `price` … 大きく出す価格。`/lp/catering_wholesome` は通常の価格（1人 1,800円）を大きく出し、`/lp/catering_variety` と `/lp/catering_asagohanya` は大きくは出さずに、数字の列の真ん中に「おひとり 1,800円」と書いている。
   - `facts` … 数字の列（3 列）。おかずの品数とご注文数の列は、どの LP も `/catering` のものを使っている。
+- **弁当の写真の下が同じ広告は、そこを 1 か所にまとめてある。** `/lp/catering_variety` と `/lp/catering_asagohanya` の広告は、呼びかけ・ご予約の案内・数字の列が同じなので、同じファイルの `januaryBelowBento` を使っている（片方の広告だけ変えるときは、その LP の `hero` に書き分ける）。
 - **1月からの LP に共通のところ** は、同じファイルの `january` にまとめてある。期間限定の価格（12月まで 1,300円）は出さないので、「ご注文について」の価格は通常の価格（1人 1,800円）だけにし、ボタンの下の DM の文例は 1月の日付にしている。
 - フォームのページ・送信完了ページの「戻る」は、見ていた LP に戻る（LP を開いたときにセッションへおぼえる。`components/catering/PageTracker.tsx` → `ReturnLink.tsx`）。
 - 計測は `/catering` と同じ（Meta ピクセルも読み込まれる）。どの広告から来たかは、広告の URL に付けた `utm_*` で見分ける。
