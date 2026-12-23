@@ -40,6 +40,9 @@ function Chunks({ chunks }: { chunks: readonly string[] }) {
 
 type HeroContent = CateringLpContent["hero"];
 
+/** いちばん長い行の文字数。見出しの文字の大きさを、この行が 1 行に収まるように決めるのに使う */
+const longestLine = (lines: readonly string[]) => Math.max(...lines.map((line) => Array.from(line).length));
+
 /** ファーストビューで大きく出す価格の数字 */
 const PRICE = "text-[clamp(2.25rem,11.3vw,2.75rem)] leading-none font-bold tracking-[0.08em]";
 
@@ -86,8 +89,14 @@ function Hero({ lp }: { lp: CateringLpContent }) {
     <section className={`${css.sunlit} pb-10`}>
       <CateringHeader />
       <div className={`${COLUMN} text-center`}>
-        {/* 1 行目（9 文字）が狭い画面でも折り返さないよう、文字の大きさを画面の幅に合わせる */}
-        <h1 className="mt-1 text-[clamp(1.375rem,7.2vw,1.75rem)] font-bold leading-[1.45] tracking-[0.2em] [text-indent:0.2em]">
+        {/*
+          狭い画面でも行の途中で折り返さないよう、文字の大きさを、画面の幅といちばん長い行の文字数から決める
+          （catering.module.css の .heroHeading）
+        */}
+        <h1
+          className={`${css.heroHeading} mt-1 font-bold leading-[1.45]`}
+          style={{ "--heading-chars": longestLine(hero.heading) } as CSSProperties}
+        >
           <Lines lines={hero.heading} />
         </h1>
         <p className="mt-2 text-[0.8125rem] leading-[1.8] tracking-[0.16em] [text-indent:0.16em]">
