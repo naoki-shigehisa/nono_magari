@@ -309,7 +309,7 @@ export const night: ModeContent = {
   info: {
     name: "野々 酒場",
     description: ["朝ごはん屋 野々の、夜の営業。日本酒と季節の肴を。"],
-    nextOpen: "未定",
+    nextOpen: "2027年1月22日",
     nextOpenNote: {
       before: "ご予約や営業日のご案内は、",
       link: "Instagram",
