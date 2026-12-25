@@ -8,7 +8,7 @@ import { DeliveryButtons, DeliveryDoors } from "./delivery/DeliveryCta";
 import { Footer } from "./Footer";
 import { Lines, PageTitle, Row, Rows, Section, SectionTitle } from "./Section";
 import { SiteHeader } from "./SiteHeader";
-import { WorkEntry } from "./WorkEntry";
+import { photoSides, WorkEntry } from "./WorkEntry";
 
 /** セクションどうしの間隔 */
 const GAP = "pt-28 md:pt-44";
@@ -24,6 +24,7 @@ export function Delivery() {
   const { hero, records, about, scenes, area, order, flow, faq, nono, cta } = delivery;
   const policy = catering.order.cancelPolicy;
   const [fees, changes] = policy.sections;
+  const sides = photoSides(deliveries);
 
   return (
     <div className="overflow-x-clip bg-paper text-body [line-break:strict]">
@@ -104,7 +105,7 @@ export function Delivery() {
             <WorkEntry
               key={`${work.date}-${work.title}`}
               work={work}
-              flip={i % 2 === 1}
+              flip={sides[i]}
               heading="h3"
               className={i === 0 ? "pt-14 md:pt-20" : "pt-24 md:pt-36"}
             />

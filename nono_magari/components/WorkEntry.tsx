@@ -1,13 +1,22 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import type { Work, WorkMenu, WorkPhoto } from "@/content";
-import { CONTENT_WIDTH, SECTION_X } from "@/lib/layout";
+import { CONTENT_GRID_LG, CONTENT_WIDTH, SECTION_X } from "@/lib/layout";
 import { Lines } from "./Section";
 import { MenuHeading, splitNote } from "./MenuList";
 
+/**
+ * 実績を並べるときの、写真の左右（true = 写真が右）。写真のある実績だけを数えて、1 件ごとに入れ替える。
+ * 写真のない実績は数えない（間に挟まっても、写真の左右の順番が変わらないように）
+ */
+export function photoSides(works: readonly Work[]): boolean[] {
+  let photos = 0;
+  return works.map((work) => work.images.length > 0 && photos++ % 2 === 1);
+}
+
 type Props = {
   work: Work;
-  /** 写真を右、文章を左に置く（偶数番目の実績）。既定は写真が左 */
+  /** 写真を右、文章を左に置く。既定は写真が左。一覧では photoSides で決める */
   flip?: boolean;
   /** 題の見出しの段。ページの見出し（h1）のすぐ下に並べるなら h2、セクションの見出しの下なら h3 */
   heading?: "h2" | "h3";
@@ -21,6 +30,10 @@ type Props = {
  * 2 枚目以降は、横長なら本文の幅いっぱいに、縦長・正方形なら反対の端へ寄せて置く。
  * 写真は切り抜かず、元の縦横比のまま見せる。
  * 写真のない実績は、文字だけで組む。メニューの見え方は、写真のある実績と変えない。
+ *
+ * 広い画面（幅 1024px 以上）では、文章をページのセクションと同じ割り方（12 のうち 7）に載せる。
+ * 写真が左の実績と、写真のない実績は、数字とメニューがセクションの中身と同じ縦の線（右の 7）に並び、
+ * 写真が右の実績は、文章が本文の左端から始まる。どんなに画面が広くても、実績ごとに左右へずれない。
  */
 export function WorkEntry({ work, flip = false, heading: Heading = "h2", className = "" }: Props) {
   const [main, ...rest] = work.images;
@@ -112,15 +125,20 @@ export function WorkEntry({ work, flip = false, heading: Heading = "h2", classNa
   return (
     <article className={className}>
       {main ? (
+        /*
+          スマホでは写真・文章の順に縦へ、幅 768px からは横に並べる。
+          幅 1024px からは、写真と文章を同じ枠に重ねて置く（lg:grid）。写真は枠の端（画面の端）に寄せ、
+          文章は本文の幅を 12 に割ったうちの 7 に載せるので、写真の幅に引きずられず、ページの縦の線に揃う
+        */
         <div
-          className={`mx-auto flex max-w-[1920px] flex-col gap-y-10 md:items-start ${
+          className={`mx-auto flex max-w-[1920px] flex-col gap-y-10 md:items-start lg:grid lg:grid-cols-1 ${
             flip ? "md:flex-row-reverse" : "md:flex-row"
           }`}
         >
           {/* 写真は画面の端から。広い画面では、横の文章を読むあいだ写真が付いてくる */}
           <figure
-            className={`reveal w-[86%] shrink-0 md:sticky md:top-10 md:w-[40%] md:max-w-[720px] ${
-              flip ? "ml-auto md:ml-0" : ""
+            className={`reveal w-[86%] shrink-0 md:sticky md:top-10 md:w-[40%] md:max-w-[720px] lg:col-start-1 lg:row-start-1 ${
+              flip ? "ml-auto md:ml-0 lg:justify-self-end" : ""
             }`}
           >
             <Image
@@ -133,10 +151,12 @@ export function WorkEntry({ work, flip = false, heading: Heading = "h2", classNa
             />
           </figure>
 
-          <div className={`reveal min-w-0 flex-1 ${SECTION_X} md:px-12 lg:px-20`}>
-            <div className={`max-w-[600px] ${flip ? "md:ml-auto" : ""}`}>
-              {header}
-              {details}
+          <div className={`reveal min-w-0 flex-1 ${SECTION_X} md:px-12 lg:col-start-1 lg:row-start-1 lg:px-10`}>
+            <div className={`max-w-[600px] ${flip ? "md:ml-auto" : ""} ${CONTENT_GRID_LG}`}>
+              <div className={flip ? "lg:col-span-7" : "lg:col-span-7 lg:col-start-6"}>
+                {header}
+                {details}
+              </div>
             </div>
           </div>
         </div>
@@ -144,12 +164,13 @@ export function WorkEntry({ work, flip = false, heading: Heading = "h2", classNa
         /*
           写真のない実績。スマホでは、写真のある実績から写真を抜いただけの並びになる。
           広い画面では、片側が空かないように、ページのセクションと同じ割り方（5 : 7）で
-          左に日付・題・概要、右に数字とメニューを並べる（右の先頭は、左の頭と高さを揃える）
+          左に日付・題・概要、右に数字とメニューを並べる（右の先頭は、左の頭と高さを揃える）。
+          右の 7 は、写真が左の実績の文章と同じ場所なので、数字とメニューが実績をまたいで縦に揃う
         */
         <div className={SECTION_X}>
-          <div className={`reveal ${CONTENT_WIDTH} mx-auto lg:grid lg:grid-cols-12 lg:gap-x-10`}>
-            <div className="max-w-[600px] lg:col-span-5">{header}</div>
-            <div className="max-w-[600px] lg:col-span-7 lg:*:first:mt-0">{details}</div>
+          <div className={`reveal mx-auto ${CONTENT_GRID_LG}`}>
+            <div className="max-w-[600px] lg:col-span-5 lg:max-w-none">{header}</div>
+            <div className="max-w-[600px] lg:col-span-7 lg:max-w-none lg:*:first:mt-0">{details}</div>
           </div>
         </div>
       )}

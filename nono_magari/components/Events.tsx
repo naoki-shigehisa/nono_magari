@@ -7,11 +7,12 @@ import { Footer } from "./Footer";
 import { InstagramCta } from "./InstagramCta";
 import { PageTitle, Section } from "./Section";
 import { SiteHeader } from "./SiteHeader";
-import { WorkEntry } from "./WorkEntry";
+import { photoSides, WorkEntry } from "./WorkEntry";
 
 /** 出店・イベントのページ本体（朝の配色）。中身は content/events.ts から引く */
 export function Events() {
   const { intro, contact } = eventsPage;
+  const sides = photoSides(events);
   return (
     <div className="overflow-x-clip bg-paper text-body [line-break:strict]">
       <SiteHeader current="events" />
@@ -31,7 +32,7 @@ export function Events() {
           <WorkEntry
             key={`${work.date}-${work.title}`}
             work={work}
-            flip={i % 2 === 1}
+            flip={sides[i]}
             className="pt-24 md:pt-36"
           />
         ))}
