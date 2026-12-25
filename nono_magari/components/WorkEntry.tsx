@@ -20,15 +20,13 @@ type Props = {
  * メニュー表の写真（menuPhoto）は、メニューの一覧のすぐ下に文章の幅で置く。
  * 2 枚目以降は、横長なら本文の幅いっぱいに、縦長・正方形なら反対の端へ寄せて置く。
  * 写真は切り抜かず、元の縦横比のまま見せる。
- * 写真のない実績は、縦書きのお品書きを、写真の代わりに画面の端から置く（下の MenuSheet）。
+ * 写真のない実績は、文字だけで組む。メニューの見え方は、写真のある実績と変えない。
  */
 export function WorkEntry({ work, flip = false, heading: Heading = "h2", className = "" }: Props) {
   const [main, ...rest] = work.images;
-  // 写真の代わりに置くお品書き。写真の場所で見せるので、文章の側のメニューには並べない
-  const sheet = main ? undefined : work.menu?.find((group) => group.layout === "oshinagaki");
-  const menus = work.menu?.filter((group) => group !== sheet) ?? [];
 
-  const body = (
+  /* 日付・題・概要 */
+  const header = (
     <>
       {(work.date || work.label) && (
         <p className="flex items-baseline gap-x-5 text-[11px] tracking-[0.25em] text-muted">
@@ -50,7 +48,12 @@ export function WorkEntry({ work, flip = false, heading: Heading = "h2", classNa
       <p className="mt-8 font-mincho text-[0.9375rem] leading-[2.1] tracking-[0.06em] wrap-anywhere break-keep">
         <Lines lines={work.description} />
       </p>
+    </>
+  );
 
+  /* 数字・メニュー・関連リンク */
+  const details = (
+    <>
       {work.stats && (
         <dl className="mt-10 flex divide-x divide-line border-y border-line">
           {work.stats.map((s) => (
@@ -64,9 +67,9 @@ export function WorkEntry({ work, flip = false, heading: Heading = "h2", classNa
         </dl>
       )}
 
-      {menus.length > 0 && (
+      {work.menu && (
         <div className="mt-12 grid grid-cols-1 gap-x-10 gap-y-10 xl:grid-cols-2">
-          {menus.map((group, i) => (
+          {work.menu.map((group, i) => (
             <Menu key={group.title ?? i} group={group} />
           ))}
         </div>
@@ -131,25 +134,22 @@ export function WorkEntry({ work, flip = false, heading: Heading = "h2", classNa
           </figure>
 
           <div className={`reveal min-w-0 flex-1 ${SECTION_X} md:px-12 lg:px-20`}>
-            <div className={`max-w-[600px] ${flip ? "md:ml-auto" : ""}`}>{body}</div>
-          </div>
-        </div>
-      ) : sheet ? (
-        // お品書きの列は写真より幅が要るので、横に並べるのは広い画面（lg 以上）だけにする
-        <div
-          className={`mx-auto flex max-w-[1920px] flex-col gap-y-12 lg:items-center ${
-            flip ? "lg:flex-row-reverse" : "lg:flex-row"
-          }`}
-        >
-          <MenuSheet group={sheet} flip={flip} />
-          <div className={`reveal min-w-0 flex-1 ${SECTION_X} lg:px-20`}>
-            <div className={`max-w-[600px] ${flip ? "lg:ml-auto" : ""}`}>{body}</div>
+            <div className={`max-w-[600px] ${flip ? "md:ml-auto" : ""}`}>
+              {header}
+              {details}
+            </div>
           </div>
         </div>
       ) : (
+        /*
+          写真のない実績。スマホでは、写真のある実績から写真を抜いただけの並びになる。
+          広い画面では、片側が空かないように、ページのセクションと同じ割り方（5 : 7）で
+          左に日付・題・概要、右に数字とメニューを並べる（右の先頭は、左の頭と高さを揃える）
+        */
         <div className={SECTION_X}>
-          <div className={`reveal ${CONTENT_WIDTH} mx-auto`}>
-            <div className="max-w-[600px]">{body}</div>
+          <div className={`reveal ${CONTENT_WIDTH} mx-auto lg:grid lg:grid-cols-12 lg:gap-x-10`}>
+            <div className="max-w-[600px] lg:col-span-5">{header}</div>
+            <div className="max-w-[600px] lg:col-span-7 lg:*:first:mt-0">{details}</div>
           </div>
         </div>
       )}
@@ -158,32 +158,6 @@ export function WorkEntry({ work, flip = false, heading: Heading = "h2", classNa
         <SubPhoto key={photo.src} photo={photo} flip={flip} />
       ))}
     </article>
-  );
-}
-
-/**
- * 写真のない実績で、写真の代わりに置くお品書き。
- * お弁当に掛ける紙と同じ組み方（右に見出し、そこから左へ 1 品 1 列）で、生成りの面に載せる。
- * 写真と同じく画面の端から置く。スマホでは、品の文字を小さくしないために、画面の幅いっぱいに敷く。
- */
-function MenuSheet({ group, flip }: { group: WorkMenu; flip: boolean }) {
-  return (
-    <div
-      className={`reveal w-full shrink-0 bg-tint md:w-[72%] lg:w-[44%] lg:max-w-[720px] ${
-        flip ? "ml-auto lg:ml-0" : ""
-      }`}
-    >
-      <div className="oshinagaki-sheet" style={{ "--lines": group.items.length } as CSSProperties}>
-        {group.title && <p className="oshinagaki-sheet-title tategaki font-mincho text-ink">{group.title}</p>}
-        <div className="oshinagaki-frame">
-          <ul className="oshinagaki font-mincho">
-            {group.items.map((item) => (
-              <li key={item.name}>{item.name}</li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </div>
   );
 }
 

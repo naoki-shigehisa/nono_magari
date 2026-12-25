@@ -272,8 +272,8 @@ export const delivery = {
  * 日付（date）・お届け先の区か最寄り駅（place）・場面（occasion）は、載せられるときだけ書く（書かなかった項目は出ない）。
  * 人数は title と stats に入れる。
  * お品書きは layout: "oshinagaki" にすると、掛け紙と同じ縦書きで並ぶ（14 品くらいまでが目安）。
- * 写真のない回は images を [] にする。写真の場所に、お品書きが掛け紙のように大きく置かれる
- * （お品書きの見出しも縦書きになるので、title は掛け紙と同じ「お品書き」にしておく）。
+ * 見出しは、どの回も同じ「この日のお品書き」にしておく（回ごとに見え方を変えない）。
+ * 写真のない回は images を [] にする。文字だけで組まれ、お品書きの見え方は写真のある回と変わらない。
  */
 export const deliveries: Work[] = [
   {
@@ -291,7 +291,7 @@ export const deliveries: Work[] = [
     ],
     menu: [
       {
-        title: "お品書き",
+        title: "この日のお品書き",
         layout: "oshinagaki",
         items: [
           { name: "鶏五目の炊き込みご飯" },
@@ -311,7 +311,7 @@ export const deliveries: Work[] = [
         ],
       },
     ],
-    // 写真はない。お品書きを、写真の代わりに置く
+    // 写真はない
     images: [],
   },
   {

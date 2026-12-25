@@ -111,17 +111,14 @@ body {
     max-width: 34rem;
   }
   .oshinagaki {
-    /* 文字の大きさの上限と、列の間隔（文字の大きさの何倍より詰めないか） */
-    --oshinagaki-max: 0.9375rem;
-    --oshinagaki-pitch: 1.55;
     display: flex;
     flex-direction: row-reverse;
     justify-content: space-between;
     list-style: none;
     padding: 0;
     /* cqw（枠の幅）が使えないブラウザ向けに、画面の幅から決める。使えるブラウザは次の行が有効になる */
-    font-size: min(var(--oshinagaki-max), (100vw - 3rem) / (var(--lines) * var(--oshinagaki-pitch)));
-    font-size: min(var(--oshinagaki-max), 100cqw / (var(--lines) * var(--oshinagaki-pitch)));
+    font-size: min(0.9375rem, (100vw - 3rem) / (var(--lines) * 1.55));
+    font-size: min(0.9375rem, 100cqw / (var(--lines) * 1.55));
     line-height: 1.4;
     letter-spacing: 0.14em;
   }
@@ -129,61 +126,6 @@ body {
     writing-mode: vertical-rl;
     white-space: nowrap;
     font-feature-settings: normal;
-  }
-
-  /*
-   * 写真のない実績で、写真の代わりに置くお品書き（components/WorkEntry.tsx の MenuSheet）。
-   * お弁当に掛ける紙と同じく、右に見出し（お品書き）を立て、そこから左へ、一段下げて品を並べる。
-   * 見出しの列のぶん幅が減るので、狭い画面では列の間隔を少し詰めて、文字の大きさを保つ。
-   * 広い画面では文字をひとまわり大きくし、列が間延びしないように、品を並べる幅を品数から決める
-   * （--lines は、コンポーネントからこの枠に渡す）。
-   */
-  .oshinagaki-sheet {
-    --sheet-max: 0.9375rem;
-    display: flex;
-    flex-direction: row-reverse;
-    align-items: flex-start;
-    justify-content: center;
-    column-gap: 0.875rem;
-    padding: 3rem 1.5rem 3.25rem;
-  }
-  .oshinagaki-sheet-title {
-    flex-shrink: 0;
-    font-size: 1.125rem;
-    line-height: 1;
-    letter-spacing: 0.4em;
-    white-space: nowrap;
-  }
-  .oshinagaki-sheet .oshinagaki-frame {
-    flex: 1;
-    min-width: 0;
-    max-width: calc(var(--lines) * var(--sheet-max) * 1.85);
-    padding-top: 1.75rem;
-  }
-  .oshinagaki-sheet .oshinagaki {
-    --oshinagaki-max: var(--sheet-max);
-    --oshinagaki-pitch: 1.45;
-  }
-  @media (min-width: 64rem) {
-    .oshinagaki-sheet {
-      column-gap: 1.75rem;
-      padding: 5rem 2rem 5.5rem;
-    }
-    .oshinagaki-sheet-title {
-      font-size: 1.25rem;
-    }
-    .oshinagaki-sheet .oshinagaki-frame {
-      padding-top: 2.25rem;
-    }
-  }
-  @media (min-width: 80rem) {
-    .oshinagaki-sheet {
-      --sheet-max: 1.0625rem;
-      column-gap: 2.25rem;
-    }
-    .oshinagaki-sheet-title {
-      font-size: 1.375rem;
-    }
   }
 
   /* ロゴ画像。夜は白く反転する */
