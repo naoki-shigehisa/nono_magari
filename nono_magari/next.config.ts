@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
     return [
       { source: "/works", destination: "/events", permanent: true },
       { source: "/works/:path*", destination: "/events/:path*", permanent: true },
+      // 以前の LP（/catering。12月までの広告の誘導先）は、もう無い。古いリンクから来た人は、お弁当のページへ送る。
+      // /catering/apply・/catering/thanks（フォームのページ）と、public/catering/ の写真は、そのまま残る。
+      // あとで /catering に別のページを置けるように、ブラウザがずっとおぼえる転送（permanent）にはしていない
+      { source: "/catering", destination: "/delivery", permanent: false },
     ];
   },
 };

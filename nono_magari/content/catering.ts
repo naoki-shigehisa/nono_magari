@@ -1,18 +1,21 @@
 import { site } from "./site";
-import type { CateringAdLpContent, CateringLpContent } from "./types";
+import type { CateringLpContent } from "./types";
 
 /**
- * 弁当ケータリングの LP（/catering 以下と、/lp 以下の広告ごとの LP）の文言とリンク。
- * 価格・条件・注意事項の更新は、このファイルだけで済むようにしている。
+ * 弁当ケータリングの LP（/lp 以下。広告ごとに 1 枚）と、その先のフォームのページ
+ * （/catering/apply・/catering/thanks）の文言とリンク。
+ * 価格・条件・注意事項の更新は、このファイルだけで済むようにしている（/delivery も、ここの価格・条件を表示している）。
  *
- * - LP は広告ごとに持つ。catering が /catering（と、どの LP でも使う中身）、
- *   ファイルの終わりの cateringAdLps が、/lp 以下の LP（訴求ごとに 1 枚。ここに足せばページができる）。
- * - hero の文言は Instagram 広告のクリエイティブ（CR）と一字一句同じにしている。
+ * - catering が、どの LP でも使う中身（お届け実績・お弁当のこと・ご注文について・ご注文の流れ・フォーム）。
+ *   ファイルの終わりの cateringAdLps が、LP の一覧（広告ごとに 1 枚。ここに足せばページができる）。
+ * - LP のファーストビュー（hero）の文言は、Instagram 広告のクリエイティブ（CR）と一字一句同じにしている。
  *   広告を差し替えるときは、ここも同じ文言に揃える。
  * - notes / cancelPolicy は、ご注文フォーム（Google フォーム）に書かれている文面に合わせている。
  *   フォームの文面を変えたら、ここも同じに直す。
  * - LP のボタンは「申し込み」ではなく「お見積り・相談」。/catering/apply には
  *   簡易フォーム（時期・人数・最寄り駅）を埋め込み、ご注文フォームはテキストリンクで残している。
+ * - 以前の LP（/catering。12月までの広告の誘導先）は、もう無い。/catering を開いた人は /delivery へ送っている
+ *   （next.config.ts）。
  * - example（お届け実績）のお品書きは、実際にお弁当に掛けた紙の文面をそのまま載せている。
  */
 
@@ -35,18 +38,31 @@ const ctaNotes = (dmExample: string) =>
     ["お届け2日前までキャンセル無料"],
   ] as const;
 
+/**
+ * お届けした日の写真（箱に詰めたお弁当が並んでいる）。「お届け実績」の 1 枚目と、
+ * 写真の広告から来た人のための LP（look: "photo"）のファーストビューで使う。写真の広告も、この写真でできている
+ */
+const deliveryPhoto = {
+  src: "/catering/delivery-bento.webp",
+  width: 1108,
+  height: 1477,
+  alt: "白い箱に、ご飯と季節のおかずを詰めたお弁当が並んでいる",
+} as const;
+
 export const catering = {
   paths: {
-    lp: "/catering",
     apply: "/catering/apply",
     thanks: "/catering/thanks",
   },
 
+  /** フォームのページ・送信完了ページの説明文（リンクを貼ったときに出る）。LP の説明文は、LP ごとに持つ */
   meta: {
-    title: `季節のお弁当ケータリング | ${site.name}`,
     description:
       "からだがよろこぶ、季節のお弁当。旬の食材とお野菜をたっぷり使った、彩り豊かなお弁当をお届けします。10名様からご注文いただけます。",
   },
+
+  /** 1 人あたりの通常価格。LP のファーストビューと、/delivery の構造化データで使う */
+  price: { regular: "1,800", unit: "円" },
 
   /** Instagram の DM を直接開くリンク */
   dmUrl: site.instagram.dmUrl,
@@ -62,8 +78,8 @@ export const catering = {
   },
 
   /**
-   * ファーストビューの弁当の写真。背景を透明に切り抜いたもので、木目の背景
-   * （public/catering/wood.webp）の上に影を付けて置いている。
+   * ファーストビューの弁当の写真（木の天板の LP と、/delivery）。背景を透明に切り抜いたもので、
+   * LP では木目の背景（public/catering/wood.webp）の上に影を付けて置いている。
    * 差し替えるときは、同じく背景が透明な画像にして、縦横のピクセル数をここに書く。
    */
   heroImage: {
@@ -72,6 +88,14 @@ export const catering = {
     height: 400,
     alt: "経木の箱に、ご飯と季節のおかずを詰めた野々のお弁当",
   },
+
+  /**
+   * 写真の広告から来た人のための LP（look: "photo"）で、ファーストビューいっぱいに敷く写真。
+   * 広告と同じ写真なので、広告を押した先で、同じ絵がそのまま続いて見える。
+   * 白い面と文字の位置は、この写真に合わせて決めてある（components/catering/catering.module.css の .photoFrame 以下）。
+   * 差し替えるときは、広告と同じ写真にして、そちらの位置も合わせて直す
+   */
+  photoHeroImage: deliveryPhoto,
 
   /**
    * SNS などでリンクを貼ったときに出る画像（OGP）。透明な画像は使えないので、
@@ -84,29 +108,10 @@ export const catering = {
     alt: "木の天板に置いた、野々の季節のお弁当",
   },
 
-  /** ファーストビュー。CR と同じ順番・同じ文言 */
-  hero: {
-    heading: ["からだがよろこぶ、", "季節のお弁当。"],
-    lead: ["旬の食材とお野菜をたっぷり使った、", "彩り豊かなお弁当をお届けします。"],
-    price: {
-      until: "12月まで",
-      regularLabel: "通常",
-      regular: "1,800",
-      campaign: "1,300",
-      unit: "円",
-    },
-    /** 1 要素 = 1 列。large が大きい行、small が小さい行。CR と同じ並び順で表示する */
-    facts: [
-      { lines: [{ text: "10〜13品", large: true }, { text: "のおかず" }] },
-      { lines: [{ text: "メイン", large: true }, { text: "2,3品", large: true }] },
-      { lines: [{ text: "10名様〜", large: true }, { text: "ご注文いただけます" }] },
-    ],
-  },
-
+  /** ボタンの文言。ボタンの下に添える行（DM の文例など）は、LP ごとに持つ */
   cta: {
     form: "フォームでお見積り",
     dm: "DMで相談",
-    notes: ctaNotes("12/18・15人・新宿"),
   },
 
   /** ご注文フォームへのテキストリンク（「ご注文について」の末尾と、簡易フォームの下） */
@@ -120,6 +125,7 @@ export const catering = {
    * お届け実績。ファーストビューのすぐ下に置く。
    * 売り込みの見せ方（大きな数字など）はせず、写真と短い文で静かに伝える。
    * 写真は public/catering/ に置く。お品書きは、写真の掛け紙に刷ってある文面と同じ順番。
+   * 1 枚目の写真は、look: "photo" の LP では出さない（ファーストビューに、同じ写真を大きく敷いているため）
    */
   example: {
     title: "お届け実績",
@@ -128,12 +134,7 @@ export const catering = {
     text: ["ご飯と、季節のおかずを14品。"],
     photos: {
       /** 大きく見せる写真。右に見出し（縦書き）が並ぶ */
-      main: {
-        src: "/catering/delivery-bento.webp",
-        width: 1108,
-        height: 1477,
-        alt: "白い箱に、ご飯と季節のおかずを詰めたお弁当が並んでいる",
-      },
+      main: deliveryPhoto,
       /** 2 枚目の写真。左に caption が縦書きで並ぶ（1 要素 = 1 行） */
       sub: {
         src: "/catering/delivery-wrapped.webp",
@@ -309,17 +310,55 @@ export const catering = {
   },
 } as const;
 
-/* ---------- 広告ごとの LP（/lp 以下） ---------- */
+/* ---------- LP（/lp 以下。広告ごとに 1 枚） ---------- */
 
-/** 1 人あたりの通常価格（期間限定の価格がないときの書き方） */
-const regularPrice = {
-  regularLabel: "1人",
-  regular: catering.hero.price.regular,
-  unit: catering.hero.price.unit,
+/** LP ごとに書くところ（URL の名前を除く） */
+type LpBody = Omit<CateringLpContent, "slug" | "paths">;
+
+/** LP を 1 枚つくる。slug が URL の終わりになる（/lp/<slug>） */
+const adLp = (slug: string, lp: LpBody): CateringLpContent => ({
+  slug,
+  paths: { lp: `/lp/${slug}` },
+  ...lp,
+});
+
+/** 1 人あたりの通常価格を、ファーストビューで大きく出すときの書き方 */
+const regularPrice = { regularLabel: "1人", ...catering.price } as const;
+
+/** ファーストビューの数字の列。LP ごとに、ここから 3 つ選んで並べる（広告と同じ並び順にする） */
+const facts = {
+  dishes: { lines: [{ text: "10〜13品", large: true }, { text: "のおかず" }] },
+  mains: { lines: [{ text: "メイン", large: true }, { text: "2,3品", large: true }] },
+  price: {
+    lines: [
+      { text: "おひとり", large: true },
+      { text: `${catering.price.regular}${catering.price.unit}`, large: true },
+    ],
+  },
+  minimum: { lines: [{ text: "10名様〜", large: true }, { text: "ご注文いただけます" }] },
 } as const;
 
-/** ファーストビューの数字のうち、どの訴求でも変わらない列（おかずの品数・ご注文数） */
-const [dishesFact, , minimumFact] = catering.hero.facts;
+/**
+ * 訴求（ファーストビューの見出しと、その下の文）。広告と一字一句同じにする。
+ * 訴求ごとに、見た目の違う広告が 2 種類（木の天板の広告・写真の広告）あるので、LP も 2 枚ずつ持つ
+ */
+const appeals = {
+  /** からだにうれしい（旬の食材と野菜をたっぷり） */
+  wholesome: {
+    heading: ["からだがよろこぶ、", "季節のお弁当。"],
+    lead: ["旬の食材とお野菜をたっぷり使った、", "彩り豊かなお弁当をお届けします。"],
+  },
+  /** 大人数で頼んでも、肉・魚・野菜のどれかは口に合う */
+  variety: {
+    heading: ["好みが分かれても、", "どれかは好き。"],
+    lead: ["肉も魚も野菜も、少しずつ。", "季節のお弁当をお届けします。"],
+  },
+  /** つくっているのは、西荻窪の朝ごはん屋「野々」 */
+  asagohanya: {
+    heading: ["朝ごはん屋がつくる、", "季節のお弁当。"],
+    lead: ["西荻窪の朝ごはん屋「野々」が、", "旬の食材でおかずを10〜13品。"],
+  },
+} as const;
 
 /**
  * 1月からの LP に共通のところ。期間限定の価格（12月まで 1,300円）は出さないので、
@@ -337,44 +376,30 @@ const january = {
 } satisfies Pick<CateringLpContent, "cta" | "order">;
 
 /**
- * 1月の広告のうち、弁当の写真の下が同じもの（cr_catering_variety・cr_catering_asagohanya）に共通のところ。
- * 価格は大きく出さず、数字の列の真ん中に書く。代わりに、ご予約の案内（notice）を大きく出す。
- * 呼びかけ（occasion）は、ファーストビューの弁当の写真の下と、ページの終わりに出る
+ * 1月の広告の多くに共通の、呼びかけ・ご予約の案内・数字の列。
+ * 木の天板の広告では弁当の写真の下に、写真の広告では下の白い面に、同じ文言・同じ順番で書いてある。
+ * 価格は大きく出さず、数字の列の真ん中に書く
  */
-const januaryBelowBento = {
+const januaryNotice = {
   occasion: "新年会・キックオフ・撮影の日に",
   notice: "1月のご予約受付中",
-  facts: [
-    dishesFact,
-    {
-      lines: [
-        { text: "おひとり", large: true },
-        { text: `${regularPrice.regular}${regularPrice.unit}`, large: true },
-      ],
-    },
-    minimumFact,
-  ],
+  facts: [facts.dishes, facts.price, facts.minimum],
 } satisfies Pick<CateringLpContent["hero"], "occasion" | "notice" | "facts">;
 
-/**
- * 広告ごとの LP を 1 枚つくる。slug が URL の終わりになる（/lp/<slug>）。
- * /catering と違うところだけを書き、ほか（お届け実績・お弁当のこと・ご注文の流れ・フォーム）は catering のものを使う
+/*
+ * 木の天板の広告から来た人のための LP（look は書かない）。
+ * 木の天板に、切り抜いた弁当を置いたファーストビュー。
  */
-const adLp = (slug: string, lp: Omit<CateringLpContent, "paths">): CateringAdLpContent => ({
-  slug,
-  paths: { lp: `/lp/${slug}` },
-  ...lp,
-});
 
 /**
- * /lp/catering_wholesome（1月用）。訴求は /catering と同じ「からだがよろこぶ、季節のお弁当。」
+ * /lp/catering_wholesome（1月用）。訴求は「からだがよろこぶ、季節のお弁当。」
  *
- * - hero の見出し・リード・数字は /catering と同じ。この LP に合わせた広告を作ったら、
- *   その文言と一字一句同じに揃える。
+ * - hero の見出し・リード・数字は、12月までの広告（../docs/catering/cr_1_2.webp）と同じ。
+ *   この LP に合わせた広告を作ったら、その文言と一字一句同じに揃える。
  * - 期間限定の価格の代わりに、通常の価格を大きく出す。
  * - 新年の呼びかけ（hero.occasion）は、ファーストビューの弁当の写真の下と、ページの終わりに出る。
  */
-const cateringWholesome = adLp("catering_wholesome", {
+const wholesome: LpBody = {
   meta: {
     title: `新年会に、季節のお弁当ケータリング | ${site.name}`,
     description:
@@ -382,69 +407,90 @@ const cateringWholesome = adLp("catering_wholesome", {
   },
 
   hero: {
-    ...catering.hero,
+    ...appeals.wholesome,
     occasion: "新年会や、年始の集まりに",
     price: regularPrice,
+    facts: [facts.dishes, facts.mains, facts.minimum],
   },
 
   ...january,
-});
+};
 
 /**
  * /lp/catering_variety（1月用）。訴求は「好みが分かれても、どれかは好き。」
- * （大人数で頼んでも、肉・魚・野菜のどれかは口に合う）
  *
  * - hero は広告のクリエイティブ（../docs/catering/cr_catering_variety.webp）と一字一句同じ・同じ順番。
- * - 弁当の写真の下（呼びかけ・ご予約の案内・数字の列）は januaryBelowBento。
+ * - 弁当の写真の下（呼びかけ・ご予約の案内・数字の列）は januaryNotice。
  */
-const cateringVariety = adLp("catering_variety", {
+const variety: LpBody = {
   meta: {
     title: `新年会・キックオフ・撮影の日に、季節のお弁当ケータリング | ${site.name}`,
     description:
       "好みが分かれても、どれかは好き。肉も魚も野菜も、少しずつ。新年会・キックオフ・撮影の日に、季節のお弁当をお届けします。1月のご予約受付中。10名様からご注文いただけます。",
   },
 
-  hero: {
-    heading: ["好みが分かれても、", "どれかは好き。"],
-    lead: ["肉も魚も野菜も、少しずつ。", "季節のお弁当をお届けします。"],
-    ...januaryBelowBento,
-  },
+  hero: { ...appeals.variety, ...januaryNotice },
 
   ...january,
-});
+};
 
 /**
  * /lp/catering_asagohanya（1月用）。訴求は「朝ごはん屋がつくる、季節のお弁当。」
- * （つくっているのは、西荻窪の朝ごはん屋「野々」）
  *
  * - hero は広告のクリエイティブ（../docs/catering/cr_catering_asagohanya.webp）と一字一句同じ・同じ順番。
- * - 弁当の写真の下（呼びかけ・ご予約の案内・数字の列）は、/lp/catering_variety の広告と同じ（januaryBelowBento）。
+ * - 弁当の写真の下（呼びかけ・ご予約の案内・数字の列）は、/lp/catering_variety の広告と同じ（januaryNotice）。
  */
-const cateringAsagohanya = adLp("catering_asagohanya", {
+const asagohanya: LpBody = {
   meta: {
     title: `朝ごはん屋がつくる、季節のお弁当ケータリング | ${site.name}`,
     description:
       "朝ごはん屋がつくる、季節のお弁当。西荻窪の朝ごはん屋「野々」が、旬の食材でおかずを10〜13品。新年会・キックオフ・撮影の日にお届けします。1月のご予約受付中。10名様からご注文いただけます。",
   },
 
-  hero: {
-    heading: ["朝ごはん屋がつくる、", "季節のお弁当。"],
-    lead: ["西荻窪の朝ごはん屋「野々」が、", "旬の食材でおかずを10〜13品。"],
-    ...januaryBelowBento,
-  },
+  hero: { ...appeals.asagohanya, ...januaryNotice },
 
   ...january,
-});
+};
+
+/*
+ * 写真の広告から来た人のための LP（look: "photo"）。URL は、同じ訴求の LP の名前に _photo を付けたもの。
+ * 広告と同じ写真をファーストビューいっぱいに敷き、広告と同じ場所に、同じ文言を置く。
+ *
+ * - hero は広告のクリエイティブ（../docs/catering/cr_catering_<訴求>_photo.webp）と一字一句同じ・同じ順番。
+ *   3 枚とも、下の白い面（呼びかけ・ご予約の案内・数字の列）は同じで、januaryNotice。
+ * - 広告の最後の行（ご予約・お問い合わせは Instagram の DM または HP にて）は、LP ではボタンに置き換えている。
+ * - ファーストビューのほかは、同じ訴求の LP と同じ（「お届け実績」の 1 枚目の写真だけ、出さない）。
+ */
+
+/** /lp/catering_wholesome_photo（1月用）。訴求は「からだがよろこぶ、季節のお弁当。」 */
+const wholesomePhoto: LpBody = {
+  ...wholesome,
+  look: "photo",
+  // 広告の文言が、木の天板の LP（新年会や、年始の集まりに・1人 1,800円）とは違うので、ここだけ書き分ける
+  meta: {
+    title: `からだがよろこぶ、季節のお弁当ケータリング | ${site.name}`,
+    description:
+      "からだがよろこぶ、季節のお弁当。旬の食材とお野菜をたっぷり使った、彩り豊かなお弁当をお届けします。新年会・キックオフ・撮影の日に。1月のご予約受付中。10名様からご注文いただけます。",
+  },
+  hero: { ...appeals.wholesome, ...januaryNotice },
+};
+
+/** /lp/catering_variety_photo（1月用）。訴求は「好みが分かれても、どれかは好き。」文言は /lp/catering_variety と同じ */
+const varietyPhoto: LpBody = { ...variety, look: "photo" };
+
+/** /lp/catering_asagohanya_photo（1月用）。訴求は「朝ごはん屋がつくる、季節のお弁当。」文言は /lp/catering_asagohanya と同じ */
+const asagohanyaPhoto: LpBody = { ...asagohanya, look: "photo" };
 
 /**
- * 広告ごとの LP の一覧。ここに入れた LP が、/lp/<slug> のページになる（app/lp/[slug]/page.tsx）。
- * LP を足すときは、上と同じ形で 1 枚つくって、ここに加えるだけでよい
+ * LP の一覧。ここに入れた LP が、/lp/<slug> のページになる（app/lp/[slug]/page.tsx）。
+ * LP を足すときは、上と同じ形で 1 枚つくって、ここに加えるだけでよい。
+ * フォームのページ・送信完了ページから、見ていた LP へ戻すのにも使う（components/catering/ReturnLink.tsx）
  */
-export const cateringAdLps: readonly CateringAdLpContent[] = [
-  cateringWholesome,
-  cateringVariety,
-  cateringAsagohanya,
+export const cateringAdLps: readonly CateringLpContent[] = [
+  adLp("catering_wholesome", wholesome),
+  adLp("catering_variety", variety),
+  adLp("catering_asagohanya", asagohanya),
+  adLp("catering_wholesome_photo", wholesomePhoto),
+  adLp("catering_variety_photo", varietyPhoto),
+  adLp("catering_asagohanya_photo", asagohanyaPhoto),
 ];
-
-/** LP の一覧。フォームのページ・送信完了ページから、見ていた LP へ戻すのに使う（components/catering/ReturnLink.tsx） */
-export const cateringLps: readonly CateringLpContent[] = [catering, ...cateringAdLps];

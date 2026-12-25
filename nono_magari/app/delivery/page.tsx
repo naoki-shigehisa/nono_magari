@@ -7,7 +7,7 @@ import { RESTAURANT_ID, WEBSITE_ID, absoluteUrl, breadcrumbJsonLd, jsonLdScript 
 
 const { path, meta, servedWards, faq } = delivery;
 const { title, description } = meta;
-/** SNS にリンクを貼ったときの画像（1200×630）。/catering と同じ、木目に弁当を置いた 1 枚 */
+/** SNS にリンクを貼ったときの画像（1200×630）。広告の LP（/lp 以下）と同じ、木目に弁当を置いた 1 枚 */
 const image = catering.ogImage;
 
 export const metadata: Metadata = {
@@ -73,7 +73,7 @@ const jsonLd = {
         url,
         priceCurrency: "JPY",
         // 1 人あたりの通常価格（content/catering.ts）。「1,800」→ 1800
-        price: Number(catering.hero.price.regular.replace(/,/g, "")),
+        price: Number(catering.price.regular.replace(/,/g, "")),
         eligibleQuantity: { "@type": "QuantitativeValue", minValue: 10, unitText: "名" },
       },
     },

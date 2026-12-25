@@ -3,7 +3,7 @@ import { site, type CateringLpContent } from "@/content";
 import { catering } from "@/content/catering";
 
 /**
- * 弁当ケータリングの LP（/catering と、広告ごとの LP）のメタデータ。
+ * 弁当ケータリングの LP（/lp 以下。広告ごとに 1 枚）のメタデータ。
  * 広告の誘導先なので、どの LP も検索結果には出さない。検索から来る人には /delivery を見せる
  * （同じ言葉で 2 つのページが競い合わないように）。ページの中のリンクはたどらせる
  */

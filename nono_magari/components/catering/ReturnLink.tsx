@@ -1,6 +1,6 @@
 "use client";
 import { useSyncExternalStore, type ReactNode } from "react";
-import { catering, cateringLps } from "@/content/catering";
+import { cateringAdLps } from "@/content/catering";
 import { delivery } from "@/content/delivery";
 import { recallFormPosition, recallLp } from "@/lib/analytics";
 
@@ -12,9 +12,12 @@ type Props = {
 
 const subscribe = () => () => {};
 /** 戻れる LP のパス。おぼえていた値は、この中にあるときだけ使う */
-const LP_PATHS: readonly string[] = cateringLps.map((lp) => lp.paths.lp);
-/** おぼえていないとき（フォームのページを直接開いたときなど）に戻す LP */
-const DEFAULT_PATH = catering.paths.lp;
+const LP_PATHS: readonly string[] = cateringAdLps.map((lp) => lp.paths.lp);
+/**
+ * おぼえていないとき（フォームのページを直接開いたとき、見ていた LP がもう無いときなど）に戻すページ。
+ * LP は広告ごとに入れ替わるので、いつもあるお弁当のページ（/delivery）にしている
+ */
+const DEFAULT_PATH = delivery.path;
 
 /**
  * 戻る先。/delivery のボタンからフォームへ来た人は /delivery へ、LP から来た人は、見ていた LP へ
@@ -28,7 +31,7 @@ function returnPath(): string {
 
 /**
  * フォームのページ・送信完了ページから「お弁当のページへ戻る」リンク。
- * LP（/catering か、広告ごとの LP）から来た人はその LP へ、/delivery から来た人は /delivery へ戻す。
+ * LP（/lp 以下）から来た人はその LP へ、/delivery から来た人は /delivery へ戻す。
  */
 export function ReturnLink({ children, ...props }: Props) {
   const href = useSyncExternalStore(subscribe, returnPath, () => DEFAULT_PATH);

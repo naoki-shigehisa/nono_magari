@@ -8,10 +8,10 @@ import { cateringLpMetadata } from "@/lib/catering-lp";
 type Props = { params: Promise<{ slug: string }> };
 
 /**
- * 広告ごとの LP（/lp/<slug>）。どの LP もこの 1 ファイルで出していて、中身は /catering と同じ組み立て
- * （訴求ごとに違うところは content/catering.ts の cateringAdLps）。
+ * 広告ごとの LP（/lp/<slug>）。どの LP もこの 1 ファイルで出していて、組み立ては共通
+ * （訴求や見た目など、LP ごとに違うところは content/catering.ts の cateringAdLps）。
  * LP を足すときは cateringAdLps に 1 枚加えるだけで、ここは触らない。
- * 「フォームでお見積り」から先（/catering/apply・/catering/thanks）は /catering と共通
+ * 「フォームでお見積り」から先（/catering/apply・/catering/thanks）は、どの LP も共通
  */
 const findLp = (slug: string) => cateringAdLps.find((lp) => lp.slug === slug);
 

@@ -111,26 +111,33 @@ export type Work = {
 };
 
 /**
- * 弁当ケータリングの LP で、LP ごとに変わるところ（content/catering.ts）。
- * LP は広告のクリエイティブ（CR）ごとに持ち、ここにないもの（お届け実績・お弁当のこと・
- * ご注文の条件・ご注文の流れ・フォーム）は、どの LP も同じものを使う
+ * 弁当ケータリングの LP（/lp 以下。広告ごとに 1 枚）で、LP ごとに変わるところ（content/catering.ts）。
+ * ここにないもの（お届け実績・お弁当のこと・ご注文の条件・ご注文の流れ・フォーム）は、どの LP も同じものを使う
  */
 export type CateringLpContent = {
+  /** URL の終わりになる名前（/lp/<slug>） */
+  slug: string;
   paths: {
     /** LP の URL */
     lp: string;
   };
+  /**
+   * ファーストビューの見た目。元にした広告の見た目に合わせる（広告を押した先で、同じものが続いて見えるように）。
+   * - wood（書かなければこれ）: 木の天板に、切り抜いた弁当を置く。文字は生成り
+   * - photo: お届けした弁当の写真に、ふちをぼかした白い面を重ねて、墨色の文字を置く
+   */
+  look?: "wood" | "photo";
   /** タイトルと説明文（リンクを貼ったときに出る） */
   meta: { title: string; description: string };
-  /** ファーストビュー。CR と同じ順番・同じ文言にする */
+  /** ファーストビュー。広告のクリエイティブ（CR）と同じ順番・同じ文言にする */
   hero: {
     heading: readonly string[];
     lead: readonly string[];
-    /** 弁当の写真の下と、ページの終わりに添える、季節の呼びかけ。省略可 */
+    /** 季節・場面の呼びかけ。ファーストビューと、ページの終わりに出る。省略可 */
     occasion?: string;
-    /** ご予約の案内（例: 1月のご予約受付中）。呼びかけのすぐ下に、ひとまわり大きく出す。省略可 */
+    /** ご予約の案内（例: 1月のご予約受付中）。呼びかけに続けて出す。省略可 */
     notice?: string;
-    /** 大きく出す価格。価格を facts の 1 列として書く LP では省く */
+    /** 大きく出す価格（look が wood のときだけ出る）。価格を facts の 1 列として書く LP では省く */
     price?: {
       /** 期間限定の価格の期限（例: 12月まで）。campaign と組で書く */
       until?: string;
@@ -153,6 +160,3 @@ export type CateringLpContent = {
     rows: readonly { label: string; lines: readonly string[] }[];
   };
 };
-
-/** 広告ごとの LP（/lp 以下）。slug が URL の終わりになる（/lp/<slug>） */
-export type CateringAdLpContent = CateringLpContent & { slug: string };

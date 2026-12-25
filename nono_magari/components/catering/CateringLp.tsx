@@ -3,7 +3,9 @@ import Image from "next/image";
 import { site, type CateringLpContent } from "@/content";
 import { catering } from "@/content/catering";
 import { CateringHeader } from "./CateringHeader";
+import { PAPER } from "./CateringShell";
 import { CtaNotes, CtaPair, OrderFormLink } from "./Cta";
+import { PhotoHero } from "./PhotoHero";
 import { StickyCta } from "./StickyCta";
 import css from "./catering.module.css";
 
@@ -79,10 +81,10 @@ function HeroPrice({ price }: { price: NonNullable<HeroContent["price"]> }) {
 }
 
 /**
- * ファーストビュー。広告のクリエイティブ（CR）と同じ順番・同じ文言で、
+ * ファーストビュー（木の天板の広告の LP）。広告のクリエイティブ（CR）と同じ順番・同じ文言で、
  * 見た目も CR に合わせて、木の天板に弁当を置いている。木目を使うのはここだけ。
  */
-function Hero({ lp }: { lp: CateringLpContent }) {
+function WoodHero({ lp }: { lp: CateringLpContent }) {
   const { heroImage } = catering;
   const { hero } = lp;
   return (
@@ -173,39 +175,60 @@ const HAIRLINE = "bg-[#3d2a1a]/25";
  * お届け実績。
  * 売り込みの見せ方（大きな数字・太字の呼びかけ）はせず、写真を左右にずらして置き、
  * 見出し・写真に添える文・お品書きを縦書きにして、静かに見せる。
+ *
+ * 写真の広告の LP（mainPhoto が false）では、1 枚目の写真を出さない。同じ写真をファーストビューに
+ * 大きく敷いているので、すぐ下でくり返さずに、見出しの左に文だけを置く。
  */
-function Example() {
+function Example({ mainPhoto }: { mainPhoto: boolean }) {
   const { example } = catering;
   const { main, sub } = example.photos;
   const { menu, cta } = example;
+  const heading = (
+    <div className="order-2 flex flex-col items-center gap-5 pt-1">
+      <h2 className={css.verticalHeading}>{example.title}</h2>
+      {/* 見出しの下の細い線は、写真の横に置くときだけ引く（文だけの横では、下が空きすぎるため） */}
+      {mainPhoto && <span aria-hidden="true" className={`h-14 w-px ${HAIRLINE}`} />}
+    </div>
+  );
+  const lead = (
+    <>
+      {/* 幅 365px より狭い画面では、見出しの左に 1 行で収まるように文字を少し小さくする */}
+      <p className={`${mainPhoto ? "text-[1.1875rem]" : "text-[min(1.1875rem,5.2vw)]"} leading-[2] tracking-[0.14em]`}>
+        <Lines lines={example.lead} />
+      </p>
+      <p className="mt-2 text-[0.8125rem] leading-[2] tracking-[0.12em] opacity-80">
+        <Lines lines={example.text} />
+      </p>
+    </>
+  );
   return (
     // 写真を画面の端まで寄せるので、左右の余白は中の要素ごとに付ける
-    <section className="mx-auto w-full max-w-[520px] pt-16 pb-16">
-      {/* 1 枚目は左端から。右の余白に見出しを縦書きで置く */}
-      <div className="grid grid-cols-[1fr_22%] items-start">
-        <div className="order-2 flex flex-col items-center gap-5 pt-1">
-          <h2 className={css.verticalHeading}>{example.title}</h2>
-          <span aria-hidden="true" className={`h-14 w-px ${HAIRLINE}`} />
+    <section
+      className={`mx-auto w-full max-w-[520px] pt-16 pb-16 ${mainPhoto ? "" : "border-t border-[#3d2a1a]/10"}`}
+    >
+      {mainPhoto ? (
+        <>
+          {/* 1 枚目は左端から。右の余白に見出しを縦書きで置く */}
+          <div className="grid grid-cols-[1fr_22%] items-start">
+            {heading}
+            <Image
+              src={main.src}
+              alt={main.alt}
+              width={main.width}
+              height={main.height}
+              sizes="(min-width: 520px) 406px, 78vw"
+              loading="lazy"
+              className={`order-1 w-full h-auto rounded-r-[2px] ${PRINT_SHADOW}`}
+            />
+          </div>
+          <div className="mt-10 px-6">{lead}</div>
+        </>
+      ) : (
+        <div className="grid grid-cols-[1fr_22%] items-start">
+          {heading}
+          <div className="order-1 px-6 pt-1 whitespace-nowrap">{lead}</div>
         </div>
-        <Image
-          src={main.src}
-          alt={main.alt}
-          width={main.width}
-          height={main.height}
-          sizes="(min-width: 520px) 406px, 78vw"
-          loading="lazy"
-          className={`order-1 w-full h-auto rounded-r-[2px] ${PRINT_SHADOW}`}
-        />
-      </div>
-
-      <div className="mt-10 px-6">
-        <p className="text-[1.1875rem] leading-[2] tracking-[0.14em]">
-          <Lines lines={example.lead} />
-        </p>
-        <p className="mt-2 text-[0.8125rem] leading-[2] tracking-[0.12em] opacity-80">
-          <Lines lines={example.text} />
-        </p>
-      </div>
+      )}
 
       {/* 2 枚目は右端まで。左の余白に、添える文を縦書きで置く */}
       <figure className="mt-14 grid grid-cols-[28%_1fr] items-end">
@@ -399,23 +422,22 @@ function Nono() {
   );
 }
 
-/** 生成りの面（本文） */
-const PAPER = "bg-[#f6f1e6] text-[#3d2a1a]";
-
 /**
- * 弁当ケータリングの LP 本体。/catering と、広告ごとの LP（/lp 以下）で同じものを使い、
- * LP ごとに変わるところ（content/catering.ts）だけを lp で受け取る
+ * 弁当ケータリングの LP 本体。どの LP（/lp 以下）も同じものを使い、
+ * LP ごとに変わるところ（content/catering.ts）だけを lp で受け取る。
+ * ファーストビューは、元にした広告の見た目（lp.look）に合わせて 2 種類ある。その下は、どの LP も同じ組み立て
  */
 export function CateringLp({ lp }: { lp: CateringLpContent }) {
   const { hero } = lp;
+  const photo = lp.look === "photo";
   return (
     <>
       <main>
-        <Hero lp={lp} />
+        {photo ? <PhotoHero lp={lp} /> : <WoodHero lp={lp} />}
 
-        {/* 木目はファーストビューだけ。ここから下は生成りの面で続ける */}
+        {/* 木目（または写真）はファーストビューだけ。ここから下は生成りの面で続ける */}
         <div className={PAPER}>
-          <Example />
+          <Example mainPhoto={!photo} />
           <About />
           <Order lp={lp} />
           <Flow />
