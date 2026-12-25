@@ -120,12 +120,14 @@
 }
 
 /*
- * 写真の広告と同じファーストビュー（look: "photo" の LP。components/catering/PhotoHero.tsx）。
- * 広告と同じ写真（public/catering/delivery-bento.webp。1108×1477）を画面の幅いっぱいに置き、広告と同じ場所に、
- * ふちをぼかした白い面を 2 つ重ねて、その上に墨色の文字を置く。広告を押した先で、同じ絵がそのまま続いて見える。
- * 位置・大きさ・白の濃さは、広告の画像（../docs/catering/cr_catering_*_photo.webp）を測って合わせてある。
- * 画面の幅が変わっても広告と同じ比率を保つように、長さはどれも写真の幅から決める（--u = 写真の幅の 1/100。
- * 広告の画像では 11.08px にあたる）。
+ * 写真の広告の LP のファーストビュー（look: "photo"。components/catering/PhotoHero.tsx）。
+ * 広告と同じ写真・同じ言葉・同じ並び（上にロゴと見出し、下に弁当）で始める。ただし、文字の置き方は
+ * 広告のままにはしない。広告は 1 枚の絵なので、写真に薄い白を重ねて小さな文字を置いているが、
+ * ページで同じことをすると、写真の柄と文字がぶつかって読みにくい。そこで:
+ * - 写真の上のほう（奥に並んだ弁当）は、ぼかして白くかすませ、その上に見出しを大きく置く
+ * - 手前の弁当には何も重ねず、そのまま見せる
+ * - 数字の列は写真に重ねず、写真のすぐ下の生成りの面に置く
+ * 長さは、どの画面の幅でも同じ比率になるように、写真の幅から決める（--u = 写真の幅の 1/100）
  */
 .photoFrame {
   --u: calc(min(100vw, 520px) / 100);
@@ -133,35 +135,56 @@
   width: 100%;
   max-width: 520px;
   margin-inline: auto;
-  aspect-ratio: 1108 / 1477;
+  /* 写真（1108×1477）の上の端だけを少し切って、手前の弁当と、その下のボタンが早く見えるようにする */
+  aspect-ratio: 1108 / 1390;
   overflow: hidden;
-  color: #272625;
-  /* 広告と同じ書体（PhotoHero.tsx で読み込む）。読み込みを待つ間は、端末の明朝体で出す */
-  font-family: var(--font-photo-serif), "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", serif;
-  font-weight: 500;
+  isolation: isolate;
+  /* 写真が届くまでの色（写真の天板の色） */
+  background: #4b2f1f;
+  color: #2e2119;
 }
 
-/* 白い面。白をうすく重ねて、ふちをぼかす（広告と同じ濃さ・同じぼかし）。文字の下に敷くので、文字より奥に置く */
-.photoPanel {
+.photoImage {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  background: rgb(246 247 247 / 0.44);
-  filter: blur(calc(var(--u) * 1.6));
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
 }
 
-/* 上の白い面（ロゴ・見出し・リード）。中身は、広告と同じ高さから順に並べる */
-.photoTop {
+/*
+ * かすみ。同じ写真をぼかしたものに、生成りを重ねて、写真の上のほうだけに掛ける（下へ向かって消える）。
+ * ぼかしてあるので、写真の柄（ご飯の粒・おかずの輪郭）が文字とぶつからない
+ */
+.photoHaze {
   position: absolute;
-  top: calc(var(--u) * 6.1);
-  left: calc(var(--u) * 6);
-  right: calc(var(--u) * 6);
-  height: calc(var(--u) * 53.7);
-  isolation: isolate;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 43.5%, transparent 48.5%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 43.5%, transparent 48.5%);
+}
+
+.photoHaze > img {
+  filter: blur(calc(var(--u) * 3));
+  /* ぼかすと端が透けるので、ひとまわり大きくして端を枠の外へ出す */
+  transform: scale(1.08);
+}
+
+.photoHaze::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(250 247 240 / 0.74);
+}
+
+/* ロゴ・見出し・リード。かすみの上に、上から順に真ん中で並べる */
+.photoCopy {
+  position: absolute;
+  inset: 0 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: calc(var(--u) * 4.85);
+  padding-top: calc(var(--u) * 4.4);
   text-align: center;
   white-space: nowrap;
 }
@@ -174,44 +197,46 @@
 }
 
 .photoLogoName {
-  font-size: calc(var(--u) * 6.83);
+  font-size: calc(var(--u) * 5.8);
+  font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.14em;
   /* 最後の文字の後ろにも字間が付くぶん、左へずれるのを戻す */
-  text-indent: 0.11em;
+  text-indent: 0.14em;
 }
 
 .photoLogoRule {
-  width: calc(var(--u) * 14.4);
+  width: calc(var(--u) * 12.4);
   height: 1px;
-  margin-top: calc(var(--u) * 1.7);
+  margin-top: calc(var(--u) * 1.5);
   background: currentColor;
-  opacity: 0.7;
+  opacity: 0.6;
 }
 
 .photoLogoRoman {
-  margin-top: calc(var(--u) * 0.36);
-  font-size: calc(var(--u) * 3.1);
+  margin-top: calc(var(--u) * 0.5);
+  font-size: calc(var(--u) * 2.8);
   line-height: 1;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.06em;
 }
 
 /*
- * 見出し。広告と同じく、字間を空けずに置く（木の天板の LP の見出しとは、太さも字間も違う）。
- * いちばん長い行（--heading-chars。コンポーネントから渡す）が白い面に収まるように、
- * 「面の内側の幅 ÷ その行の長さ」までに抑える（12 文字までの行なら、抑えがかからない）
+ * 見出し。いちばん長い行（--heading-chars。コンポーネントから渡す）が写真の幅に収まるように、
+ * 「写真の幅から左右の余白を引いた幅 ÷ その行の長さ」までに抑える（11 文字までの行なら、抑えがかからない）
  */
 .photoHeading {
-  margin-top: calc(var(--u) * 3.15);
-  font-weight: 500;
-  font-size: min(calc(var(--u) * 6.72), calc(var(--u) * 84 / var(--heading-chars)));
-  line-height: 1.26;
+  margin-top: calc(var(--u) * 3.2);
+  font-weight: 700;
+  font-size: min(calc(var(--u) * 7.5), calc(var(--u) * 88 / (var(--heading-chars) * 1.06)));
+  line-height: 1.42;
+  letter-spacing: 0.06em;
 }
 
 .photoLead {
-  margin-top: calc(var(--u) * 2.65);
-  font-size: calc(var(--u) * 3.4);
-  line-height: 1.36;
+  margin-top: calc(var(--u) * 2.2);
+  font-size: max(0.8125rem, calc(var(--u) * 3.7));
+  line-height: 1.75;
+  letter-spacing: 0.06em;
 }
 
 /*
@@ -223,82 +248,41 @@
 }
 
 /*
- * 下の白い面（呼びかけ ｜ ご予約の案内、罫、数字の列）。写真の下の端に合わせて置き、高さは中身に合わせる。
- * 広告では数字を 1 行に並べているが、同じ比率だと小さすぎて読めないので、3 列に分けて大きくしている
- * （そのぶん、広告より少しだけ背が高い）
+ * 呼びかけ ｜ ご予約の案内。写真の下の端（弁当の下の、天板だけのところ）に 1 行で置く。
+ * 天板を下へ向かって少し暗くして、生成りの文字がはっきり読めるようにする
  */
-.photoBand {
+.photoNotice {
   position: absolute;
-  left: calc(var(--u) * 6);
-  right: calc(var(--u) * 6);
-  bottom: calc(var(--u) * 2.9);
-  isolation: isolate;
-  padding: calc(var(--u) * 2.4) calc(var(--u) * 3) calc(var(--u) * 2.3);
-  text-align: center;
-  white-space: nowrap;
-}
-
-/* 呼びかけ ｜ ご予約の案内。広告と同じく 1 行に並べ、細い縦の罫で区切る */
-.photoCall {
+  inset: auto 0 0;
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: calc(var(--u) * 1.6);
-  font-size: max(0.6875rem, calc(var(--u) * 3.2));
-  line-height: 1.45;
+  gap: calc(var(--u) * 2.2);
+  padding: calc(var(--u) * 9) calc(var(--u) * 4) calc(var(--u) * 3.1);
+  background: linear-gradient(to top, rgb(38 18 6 / 0.86), rgb(38 18 6 / 0.62) 38%, rgb(38 18 6 / 0));
+  color: #fbf7ea;
+  font-size: max(0.75rem, calc(var(--u) * 3.3));
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
-.photoCallBar {
+.photoNoticeBar {
   width: 1px;
-  height: 1.05em;
+  height: 1.1em;
   background: currentColor;
-  opacity: 0.65;
+  opacity: 0.6;
 }
 
-/* 幅 340px より狭い画面では 1 行に入りきらないので、2 行に分ける（縦の罫は出さない） */
-@media (max-width: 339px) {
-  .photoCall {
+/* 幅 350px より狭い画面では 1 行に入りきらないので、2 行に分ける（縦の罫は出さない） */
+@media (max-width: 349px) {
+  .photoNotice {
     flex-direction: column;
     gap: 0;
   }
 
-  .photoCallBar {
+  .photoNoticeBar {
     display: none;
   }
-}
-
-.photoRule {
-  height: 1px;
-  margin: calc(var(--u) * 1.3) calc(var(--u) * 1.2) calc(var(--u) * 1.7);
-  background: currentColor;
-  opacity: 0.4;
-}
-
-/* 数字の列（3 列）。列の間は、広告の「｜」と同じ細い縦の罫 */
-.photoFacts {
-  display: grid;
-  grid-template-columns: 1fr 0.86fr 1.2fr;
-}
-
-.photoFacts > li {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: calc(var(--u) * 0.2);
-  padding: 0 calc(var(--u) * 0.8);
-}
-
-.photoFacts > li + li {
-  border-left: 1px solid rgb(39 38 37 / 0.45);
-}
-
-.photoFactLarge {
-  font-size: max(0.8125rem, calc(var(--u) * 3.85));
-  line-height: 1.3;
-  letter-spacing: 0.04em;
-}
-
-.photoFactSmall {
-  font-size: max(0.625rem, calc(var(--u) * 2.6));
-  line-height: 1.3;
 }

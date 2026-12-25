@@ -90,9 +90,10 @@ export const catering = {
   },
 
   /**
-   * 写真の広告から来た人のための LP（look: "photo"）で、ファーストビューいっぱいに敷く写真。
+   * 写真の広告から来た人のための LP（look: "photo"）で、ファーストビューに敷く写真。
    * 広告と同じ写真なので、広告を押した先で、同じ絵がそのまま続いて見える。
-   * 白い面と文字の位置は、この写真に合わせて決めてある（components/catering/catering.module.css の .photoFrame 以下）。
+   * かすませる範囲と文字の位置は、この写真（上半分に奥の弁当、下半分に手前の弁当）に合わせて決めてある
+   * （components/catering/catering.module.css の .photoFrame 以下）。
    * 差し替えるときは、広告と同じ写真にして、そちらの位置も合わせて直す
    */
   photoHeroImage: deliveryPhoto,
@@ -454,10 +455,12 @@ const asagohanya: LpBody = {
 
 /*
  * 写真の広告から来た人のための LP（look: "photo"）。URL は、同じ訴求の LP の名前に _photo を付けたもの。
- * 広告と同じ写真をファーストビューいっぱいに敷き、広告と同じ場所に、同じ文言を置く。
+ * 広告と同じ写真をファーストビューに敷き、広告と同じ並び（上にロゴと見出し、下に弁当）で、同じ文言を置く。
+ * 文字の置き方は、ページとして読みやすいように組み直してある（components/catering/PhotoHero.tsx）。
  *
  * - hero は広告のクリエイティブ（../docs/catering/cr_catering_<訴求>_photo.webp）と一字一句同じ・同じ順番。
- *   3 枚とも、下の白い面（呼びかけ・ご予約の案内・数字の列）は同じで、januaryNotice。
+ *   3 枚とも、広告の下の白い面の文言（呼びかけ・ご予約の案内・数字の列）は同じで、januaryNotice。
+ * - 数字の列は、写真に重ねずに、写真のすぐ下に置いている。
  * - 広告の最後の行（ご予約・お問い合わせは Instagram の DM または HP にて）は、LP ではボタンに置き換えている。
  * - ファーストビューのほかは、同じ訴求の LP と同じ（「お届け実績」の 1 枚目の写真だけ、出さない）。
  */
