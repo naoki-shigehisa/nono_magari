@@ -169,15 +169,25 @@ const PRINT_SHADOW = "shadow-[0_18px_32px_-18px_rgba(61,42,26,0.55)]";
 /** 細い線の色（本文の文字色を薄くしたもの） */
 const HAIRLINE = "bg-[#3d2a1a]/25";
 
+/** 実例の日付。文の上に小さく置く */
+const RECORD_DATE = "text-xs tracking-[0.2em] opacity-70";
+/**
+ * 実例の文。lead がやや大きい文、text がその下の小さい文。
+ * lead は、幅 375px より狭い画面では文字を少し小さくして、13 文字の行が幅 320px でも 1 行に収まるようにする
+ */
+const RECORD_LEAD = "text-[clamp(1.0625rem,5.05vw,1.1875rem)] leading-[2] tracking-[0.14em]";
+const RECORD_TEXT = "mt-2 text-[0.8125rem] leading-[2] tracking-[0.12em] opacity-80";
+
 /**
  * お届け実績。
  * 売り込みの見せ方（大きな数字・太字の呼びかけ）はせず、写真を左右にずらして置き、
  * 見出し・写真に添える文・お品書きを縦書きにして、静かに見せる。
+ * 写真のない回は、お品書きを白い紙に載せて、写真の代わりにする。
  */
 function Example() {
   const { example } = catering;
   const { main, sub } = example.photos;
-  const { menu, cta } = example;
+  const { menu, others, cta } = example;
   return (
     // 写真を画面の端まで寄せるので、左右の余白は中の要素ごとに付ける
     <section className="mx-auto w-full max-w-[520px] pt-16 pb-16">
@@ -199,10 +209,11 @@ function Example() {
       </div>
 
       <div className="mt-10 px-6">
-        <p className="text-[1.1875rem] leading-[2] tracking-[0.14em]">
+        <p className={RECORD_DATE}>{example.date}</p>
+        <p className={`mt-3 ${RECORD_LEAD}`}>
           <Lines lines={example.lead} />
         </p>
-        <p className="mt-2 text-[0.8125rem] leading-[2] tracking-[0.12em] opacity-80">
+        <p className={RECORD_TEXT}>
           <Lines lines={example.text} />
         </p>
       </div>
@@ -238,8 +249,39 @@ function Example() {
             ))}
           </ul>
         </div>
-        <p className="mt-7 border-t border-[#3d2a1a]/25 pt-4 text-right text-xs tracking-[0.1em] opacity-75">
-          <Chunks chunks={menu.note} />
+      </div>
+
+      {/*
+        写真のない回。写真の代わりに、お品書きを白い紙に載せて置く（お弁当に掛けた紙と同じく、右に見出し、左へ品）。
+        1 枚目の写真と同じく、紙は左端から置く
+      */}
+      {others.map((record) => (
+        <div key={record.date} className="mt-20">
+          <div className="px-6">
+            <p className={RECORD_DATE}>{record.date}</p>
+            <p className={`mt-3 ${RECORD_LEAD}`}>
+              <Lines lines={record.lead} />
+            </p>
+            <p className={RECORD_TEXT}>
+              <Lines lines={record.text} />
+            </p>
+          </div>
+          <div className={`${css.paper} mt-9 mr-6 rounded-r-[2px] ${PRINT_SHADOW}`}>
+            <h3 className={css.paperHeading}>{record.menu.title}</h3>
+            <div className={css.paperMenuFrame}>
+              <ul className={css.menu} style={{ "--menu-lines": record.menu.items.length } as CSSProperties}>
+                {record.menu.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      ))}
+
+      <div className="mt-12 px-6">
+        <p className="border-t border-[#3d2a1a]/25 pt-4 text-right text-xs tracking-[0.1em] opacity-75">
+          <Chunks chunks={example.menuNote} />
         </p>
       </div>
 

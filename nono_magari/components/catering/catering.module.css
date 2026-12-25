@@ -118,3 +118,41 @@
   line-height: var(--menu-line-height);
   letter-spacing: 0.12em;
 }
+
+/*
+ * 写真のない回のお品書きを載せる紙（実例）。お弁当に掛けた紙のように、生成りの面に白い紙を置き、
+ * 右に見出し（お品書き）を立てて、そこから左へ品を並べる。
+ */
+.paper {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  column-gap: 0.75rem;
+  padding: 2.5rem 1.125rem 3rem 1.5rem;
+  background-color: #fffdf9;
+}
+
+.paperHeading {
+  composes: vertical;
+  flex-shrink: 0;
+  font-family: inherit;
+  font-weight: 400;
+  font-size: 1.0625rem;
+  line-height: 1;
+  letter-spacing: 0.4em;
+}
+
+/*
+ * 紙の中のお品書き。見出しより一段下げて並べる。
+ * 見出しの列のぶん幅が減るので、行の間隔を少し詰めて、文字の大きさを保つ
+ */
+.paperMenuFrame {
+  composes: menuFrame;
+  flex: 1;
+  min-width: 0;
+  padding-top: 1.75rem;
+}
+
+.paperMenuFrame .menu {
+  --menu-line-height: 1.45;
+}
