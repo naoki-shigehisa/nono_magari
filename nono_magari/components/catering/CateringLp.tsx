@@ -173,9 +173,9 @@ const HAIRLINE = "bg-[#3d2a1a]/25";
 const RECORD_DATE = "text-xs tracking-[0.2em] opacity-70";
 /**
  * 実例の文。lead がやや大きい文、text がその下の小さい文。
- * lead は、幅 375px より狭い画面では文字を少し小さくして、13 文字の行が幅 320px でも 1 行に収まるようにする
+ * lead は、幅 352px より狭い画面でだけ文字を少し小さくして、13 文字の行が幅 320px でも 1 行に収まるようにする
  */
-const RECORD_LEAD = "text-[clamp(1.0625rem,5.05vw,1.1875rem)] leading-[2] tracking-[0.14em]";
+const RECORD_LEAD = "text-[clamp(1.0625rem,5.4vw,1.1875rem)] leading-[2] tracking-[0.14em]";
 const RECORD_TEXT = "mt-2 text-[0.8125rem] leading-[2] tracking-[0.12em] opacity-80";
 
 /** 実例のお品書き。どの回も同じ見え方にする（小さな見出しと細い線の下に、縦書きで 1 品 1 行） */
