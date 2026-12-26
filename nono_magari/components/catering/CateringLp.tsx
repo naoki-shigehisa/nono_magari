@@ -192,11 +192,16 @@ function Example({ mainPhoto }: { mainPhoto: boolean }) {
   );
   const lead = (
     <>
-      {/* 幅 365px より狭い画面では、見出しの左に 1 行で収まるように文字を少し小さくする */}
+      {/*
+        見出しの左に置くとき（写真の広告の LP）は、狭い画面でも 1 行で収まるように、文字を画面の幅に合わせて
+        少し小さくする（上の文は幅 365px、下の文は幅 342px より狭い画面で）
+      */}
       <p className={`${mainPhoto ? "text-[1.1875rem]" : "text-[min(1.1875rem,5.2vw)]"} leading-[2] tracking-[0.14em]`}>
         <Lines lines={example.lead} />
       </p>
-      <p className="mt-2 text-[0.8125rem] leading-[2] tracking-[0.12em] opacity-80">
+      <p
+        className={`mt-2 ${mainPhoto ? "text-[0.8125rem]" : "text-[min(0.8125rem,3.8vw)]"} leading-[2] tracking-[0.12em] opacity-80`}
+      >
         <Lines lines={example.text} />
       </p>
     </>
