@@ -61,6 +61,13 @@ const FACT_SMALL = "text-[min(0.75rem,3.1vw)] tracking-[0.06em] whitespace-nowra
  * - 写真のすぐ下（生成りの面）: 数字の列・ボタン。広告の最後の行（ご予約・お問い合わせは
  *   Instagram の DM または HP にて）の代わりに、ボタンを置いている
  */
+/**
+ * ファーストビューの写真を読み込む大きさ。
+ * 写真の LP では、「お届け実績」の 1 枚目（同じ写真）も、この大きさで読み込む。そろえておくと、ブラウザが
+ * ファーストビューで読んだのと同じ画像を使うので、同じ写真を 2 回ダウンロードしない
+ */
+export const PHOTO_HERO_SIZES = "(min-width: 520px) 520px, 100vw";
+
 export function PhotoHero({ lp }: { lp: CateringLpContent }) {
   const photo = catering.photoHeroImage;
   const { hero } = lp;
@@ -68,7 +75,7 @@ export function PhotoHero({ lp }: { lp: CateringLpContent }) {
     src: photo.src,
     width: photo.width,
     height: photo.height,
-    sizes: "(min-width: 520px) 520px, 100vw",
+    sizes: PHOTO_HERO_SIZES,
     className: css.photoImage,
   };
   return (

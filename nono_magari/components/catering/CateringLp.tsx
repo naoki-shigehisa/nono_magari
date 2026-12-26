@@ -5,7 +5,7 @@ import { catering } from "@/content/catering";
 import { CateringHeader } from "./CateringHeader";
 import { PAPER } from "./CateringShell";
 import { CtaNotes, CtaPair, OrderFormLink } from "./Cta";
-import { PhotoHero } from "./PhotoHero";
+import { PHOTO_HERO_SIZES, PhotoHero } from "./PhotoHero";
 import { StickyCta } from "./StickyCta";
 import css from "./catering.module.css";
 
@@ -175,65 +175,39 @@ const HAIRLINE = "bg-[#3d2a1a]/25";
  * お届け実績。
  * 売り込みの見せ方（大きな数字・太字の呼びかけ）はせず、写真を左右にずらして置き、
  * 見出し・写真に添える文・お品書きを縦書きにして、静かに見せる。
- *
- * 写真の広告の LP（mainPhoto が false）では、1 枚目の写真を出さない。同じ写真をファーストビューに
- * 大きく敷いているので、すぐ下でくり返さずに、見出しの左に文だけを置く。
  */
-function Example({ mainPhoto }: { mainPhoto: boolean }) {
+function Example({ mainSizes = "(min-width: 520px) 406px, 78vw" }: { mainSizes?: string }) {
   const { example } = catering;
   const { main, sub } = example.photos;
   const { menu, cta } = example;
-  const heading = (
-    <div className="order-2 flex flex-col items-center gap-5 pt-1">
-      <h2 className={css.verticalHeading}>{example.title}</h2>
-      {/* 見出しの下の細い線は、写真の横に置くときだけ引く（文だけの横では、下が空きすぎるため） */}
-      {mainPhoto && <span aria-hidden="true" className={`h-14 w-px ${HAIRLINE}`} />}
-    </div>
-  );
-  const lead = (
-    <>
-      {/*
-        見出しの左に置くとき（写真の広告の LP）は、狭い画面でも 1 行で収まるように、文字を画面の幅に合わせて
-        少し小さくする（上の文は幅 365px、下の文は幅 342px より狭い画面で）
-      */}
-      <p className={`${mainPhoto ? "text-[1.1875rem]" : "text-[min(1.1875rem,5.2vw)]"} leading-[2] tracking-[0.14em]`}>
-        <Lines lines={example.lead} />
-      </p>
-      <p
-        className={`mt-2 ${mainPhoto ? "text-[0.8125rem]" : "text-[min(0.8125rem,3.8vw)]"} leading-[2] tracking-[0.12em] opacity-80`}
-      >
-        <Lines lines={example.text} />
-      </p>
-    </>
-  );
   return (
     // 写真を画面の端まで寄せるので、左右の余白は中の要素ごとに付ける
-    <section
-      className={`mx-auto w-full max-w-[520px] pt-16 pb-16 ${mainPhoto ? "" : "border-t border-[#3d2a1a]/10"}`}
-    >
-      {mainPhoto ? (
-        <>
-          {/* 1 枚目は左端から。右の余白に見出しを縦書きで置く */}
-          <div className="grid grid-cols-[1fr_22%] items-start">
-            {heading}
-            <Image
-              src={main.src}
-              alt={main.alt}
-              width={main.width}
-              height={main.height}
-              sizes="(min-width: 520px) 406px, 78vw"
-              loading="lazy"
-              className={`order-1 w-full h-auto rounded-r-[2px] ${PRINT_SHADOW}`}
-            />
-          </div>
-          <div className="mt-10 px-6">{lead}</div>
-        </>
-      ) : (
-        <div className="grid grid-cols-[1fr_22%] items-start">
-          {heading}
-          <div className="order-1 px-6 pt-1 whitespace-nowrap">{lead}</div>
+    <section className="mx-auto w-full max-w-[520px] pt-16 pb-16">
+      {/* 1 枚目は左端から。右の余白に見出しを縦書きで置く */}
+      <div className="grid grid-cols-[1fr_22%] items-start">
+        <div className="order-2 flex flex-col items-center gap-5 pt-1">
+          <h2 className={css.verticalHeading}>{example.title}</h2>
+          <span aria-hidden="true" className={`h-14 w-px ${HAIRLINE}`} />
         </div>
-      )}
+        <Image
+          src={main.src}
+          alt={main.alt}
+          width={main.width}
+          height={main.height}
+          sizes={mainSizes}
+          loading="lazy"
+          className={`order-1 w-full h-auto rounded-r-[2px] ${PRINT_SHADOW}`}
+        />
+      </div>
+
+      <div className="mt-10 px-6">
+        <p className="text-[1.1875rem] leading-[2] tracking-[0.14em]">
+          <Lines lines={example.lead} />
+        </p>
+        <p className="mt-2 text-[0.8125rem] leading-[2] tracking-[0.12em] opacity-80">
+          <Lines lines={example.text} />
+        </p>
+      </div>
 
       {/* 2 枚目は右端まで。左の余白に、添える文を縦書きで置く */}
       <figure className="mt-14 grid grid-cols-[28%_1fr] items-end">
@@ -442,7 +416,8 @@ export function CateringLp({ lp }: { lp: CateringLpContent }) {
 
         {/* 木目（または写真）はファーストビューだけ。ここから下は生成りの面で続ける */}
         <div className={PAPER}>
-          <Example mainPhoto={!photo} />
+          {/* 写真の LP では、1 枚目がファーストビューと同じ写真なので、同じ大きさで読み込んで使い回す */}
+          <Example mainSizes={photo ? PHOTO_HERO_SIZES : undefined} />
           <About />
           <Order lp={lp} />
           <Flow />
