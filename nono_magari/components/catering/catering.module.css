@@ -1,5 +1,5 @@
 /*
- * 弁当ケータリングの LP（/catering 以下）だけで使う見た目。
+ * 弁当ケータリングの LP（/lp 以下）と、そこから進むフォームのページ（/catering 以下）だけで使う見た目。
  * Tailwind のクラスでは書きにくいもの（重ねた背景・切り抜き写真の影・縦書き）をここに置く。
  */
 
@@ -117,4 +117,172 @@
   font-size: min(0.9375rem, 100cqw / (var(--menu-lines) * var(--menu-line-height)));
   line-height: var(--menu-line-height);
   letter-spacing: 0.12em;
+}
+
+/*
+ * 写真の広告の LP のファーストビュー（look: "photo"。components/catering/PhotoHero.tsx）。
+ * 広告と同じ写真・同じ言葉・同じ並び（上にロゴと見出し、下に弁当）で始める。ただし、文字の置き方は
+ * 広告のままにはしない。広告は 1 枚の絵なので、写真に薄い白を重ねて小さな文字を置いているが、
+ * ページで同じことをすると、写真の柄と文字がぶつかって読みにくい。そこで:
+ * - 写真の上のほう（奥に並んだ弁当）は、ぼかして白くかすませ、その上に見出しを大きく置く
+ * - 手前の弁当には何も重ねず、そのまま見せる
+ * - 数字の列は写真に重ねず、写真のすぐ下の生成りの面に置く
+ * 長さは、どの画面の幅でも同じ比率になるように、写真の幅から決める（--u = 写真の幅の 1/100）
+ */
+.photoFrame {
+  --u: calc(min(100vw, 520px) / 100);
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+  /* 写真（1108×1477）の上の端だけを少し切って、手前の弁当と、その下のボタンが早く見えるようにする */
+  aspect-ratio: 1108 / 1390;
+  overflow: hidden;
+  isolation: isolate;
+  /* 写真が届くまでの色（写真の天板の色） */
+  background: #4b2f1f;
+  color: #2e2119;
+}
+
+.photoImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+
+/*
+ * かすみ。同じ写真をぼかしたものに、生成りを重ねて、写真の上のほうだけに掛ける（下へ向かって消える）。
+ * ぼかしてあるので、写真の柄（ご飯の粒・おかずの輪郭）が文字とぶつからない
+ */
+.photoHaze {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 43.5%, transparent 48.5%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 43.5%, transparent 48.5%);
+}
+
+.photoHaze > img {
+  filter: blur(calc(var(--u) * 3));
+  /* ぼかすと端が透けるので、ひとまわり大きくして端を枠の外へ出す */
+  transform: scale(1.08);
+}
+
+.photoHaze::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(250 247 240 / 0.74);
+}
+
+/* ロゴ・見出し・リード。かすみの上に、上から順に真ん中で並べる */
+.photoCopy {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: calc(var(--u) * 4.4);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ロゴ。広告と同じく、店名・細い罫・ローマ字を重ねる */
+.photoLogo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.photoLogoName {
+  font-size: calc(var(--u) * 5.8);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  /* 最後の文字の後ろにも字間が付くぶん、左へずれるのを戻す */
+  text-indent: 0.14em;
+}
+
+.photoLogoRule {
+  width: calc(var(--u) * 12.4);
+  height: 1px;
+  margin-top: calc(var(--u) * 1.5);
+  background: currentColor;
+  opacity: 0.6;
+}
+
+.photoLogoRoman {
+  margin-top: calc(var(--u) * 0.5);
+  font-size: calc(var(--u) * 2.8);
+  line-height: 1;
+  letter-spacing: 0.06em;
+}
+
+/*
+ * 見出し。いちばん長い行（--heading-chars。コンポーネントから渡す）が写真の幅に収まるように、
+ * 「写真の幅から左右の余白を引いた幅 ÷ その行の長さ」までに抑える（11 文字までの行なら、抑えがかからない）
+ */
+.photoHeading {
+  margin-top: calc(var(--u) * 3.2);
+  font-weight: 700;
+  font-size: min(calc(var(--u) * 7.5), calc(var(--u) * 88 / (var(--heading-chars) * 1.06)));
+  line-height: 1.42;
+  letter-spacing: 0.06em;
+}
+
+.photoLead {
+  margin-top: calc(var(--u) * 2.2);
+  font-size: max(0.8125rem, calc(var(--u) * 3.7));
+  line-height: 1.75;
+  letter-spacing: 0.06em;
+}
+
+/*
+ * 句読点で終わる行。全角の句読点は、字の後ろ半分が空きなので、そのまま真ん中に置くと行が左に寄って見える。
+ * 広告と同じく、行の終わりの空き（半角ぶん）を数えずに真ん中へ置く
+ */
+.photoTrimEnd {
+  margin-right: -0.5em;
+}
+
+/*
+ * 呼びかけ ｜ ご予約の案内。写真の下の端（弁当の下の、天板だけのところ）に 1 行で置く。
+ * 天板を下へ向かって少し暗くして、生成りの文字がはっきり読めるようにする
+ */
+.photoNotice {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: calc(var(--u) * 2.2);
+  padding: calc(var(--u) * 9) calc(var(--u) * 4) calc(var(--u) * 3.1);
+  background: linear-gradient(to top, rgb(38 18 6 / 0.86), rgb(38 18 6 / 0.62) 38%, rgb(38 18 6 / 0));
+  color: #fbf7ea;
+  font-size: max(0.75rem, calc(var(--u) * 3.3));
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.photoNoticeBar {
+  width: 1px;
+  height: 1.1em;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+/* 幅 350px より狭い画面では 1 行に入りきらないので、2 行に分ける（縦の罫は出さない） */
+@media (max-width: 349px) {
+  .photoNotice {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .photoNoticeBar {
+    display: none;
+  }
 }

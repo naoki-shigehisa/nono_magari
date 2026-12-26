@@ -3,7 +3,9 @@ import Image from "next/image";
 import { site, type CateringLpContent } from "@/content";
 import { catering } from "@/content/catering";
 import { CateringHeader } from "./CateringHeader";
+import { PAPER } from "./CateringShell";
 import { CtaNotes, CtaPair, OrderFormLink } from "./Cta";
+import { PHOTO_HERO_SIZES, PhotoHero } from "./PhotoHero";
 import { StickyCta } from "./StickyCta";
 import css from "./catering.module.css";
 
@@ -79,10 +81,10 @@ function HeroPrice({ price }: { price: NonNullable<HeroContent["price"]> }) {
 }
 
 /**
- * ファーストビュー。広告のクリエイティブ（CR）と同じ順番・同じ文言で、
+ * ファーストビュー（木の天板の広告の LP）。広告のクリエイティブ（CR）と同じ順番・同じ文言で、
  * 見た目も CR に合わせて、木の天板に弁当を置いている。木目を使うのはここだけ。
  */
-function Hero({ lp }: { lp: CateringLpContent }) {
+function WoodHero({ lp }: { lp: CateringLpContent }) {
   const { heroImage } = catering;
   const { hero } = lp;
   return (
@@ -174,7 +176,7 @@ const HAIRLINE = "bg-[#3d2a1a]/25";
  * 売り込みの見せ方（大きな数字・太字の呼びかけ）はせず、写真を左右にずらして置き、
  * 見出し・写真に添える文・お品書きを縦書きにして、静かに見せる。
  */
-function Example() {
+function Example({ mainSizes = "(min-width: 520px) 406px, 78vw" }: { mainSizes?: string }) {
   const { example } = catering;
   const { main, sub } = example.photos;
   const { menu, cta } = example;
@@ -192,7 +194,7 @@ function Example() {
           alt={main.alt}
           width={main.width}
           height={main.height}
-          sizes="(min-width: 520px) 406px, 78vw"
+          sizes={mainSizes}
           loading="lazy"
           className={`order-1 w-full h-auto rounded-r-[2px] ${PRINT_SHADOW}`}
         />
@@ -399,23 +401,23 @@ function Nono() {
   );
 }
 
-/** 生成りの面（本文） */
-const PAPER = "bg-[#f6f1e6] text-[#3d2a1a]";
-
 /**
- * 弁当ケータリングの LP 本体。/catering と、広告ごとの LP（/lp 以下）で同じものを使い、
- * LP ごとに変わるところ（content/catering.ts）だけを lp で受け取る
+ * 弁当ケータリングの LP 本体。どの LP（/lp 以下）も同じものを使い、
+ * LP ごとに変わるところ（content/catering.ts）だけを lp で受け取る。
+ * ファーストビューは、元にした広告の見た目（lp.look）に合わせて 2 種類ある。その下は、どの LP も同じ組み立て
  */
 export function CateringLp({ lp }: { lp: CateringLpContent }) {
   const { hero } = lp;
+  const photo = lp.look === "photo";
   return (
     <>
       <main>
-        <Hero lp={lp} />
+        {photo ? <PhotoHero lp={lp} /> : <WoodHero lp={lp} />}
 
-        {/* 木目はファーストビューだけ。ここから下は生成りの面で続ける */}
+        {/* 木目（または写真）はファーストビューだけ。ここから下は生成りの面で続ける */}
         <div className={PAPER}>
-          <Example />
+          {/* 写真の LP では、1 枚目がファーストビューと同じ写真なので、同じ大きさで読み込んで使い回す */}
+          <Example mainSizes={photo ? PHOTO_HERO_SIZES : undefined} />
           <About />
           <Order lp={lp} />
           <Flow />

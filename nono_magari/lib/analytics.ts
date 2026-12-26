@@ -1,6 +1,6 @@
 /**
  * 計測（Meta ピクセル / GA4）をまとめたモジュール。イベントの送信は、弁当ケータリングの LP
- * （/catering 以下と、/lp 以下の広告ごとの LP）と /delivery で使う
+ * （/lp 以下の広告ごとの LP と、そこから進む /catering 以下のフォーム）と /delivery で使う
  * （/delivery には Meta ピクセルを読み込んでいないので、そこからは GA4 だけに送られる）。
  *
  * ページ側からは `track("contact_start", { method, position })` / `track("lead")` を呼ぶだけ。
@@ -145,7 +145,7 @@ export function recallFormPosition(): CtaPosition | undefined {
 }
 
 /**
- * 見ていた LP のパス（/catering か、広告ごとの LP）。LP を開いたときにおぼえ、
+ * 見ていた LP のパス（/lp 以下の、広告ごとの LP）。LP を開いたときにおぼえ、
  * フォームのページ・送信完了ページから、同じ LP へ戻すのに使う
  */
 export function rememberLp(path: string) {

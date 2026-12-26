@@ -7,7 +7,7 @@ import { rememberFormPosition, track } from "@/lib/analytics";
 
 /**
  * /delivery のお見積もり・ご注文・ご相談の入口。押した数を GA4 に送るので、ここだけクライアント側で動かす。
- * 計測の決まりは /catering と同じ（lib/analytics.ts）。押した場所（position）は "delivery"。
+ * 計測の決まりは広告の LP（/lp 以下）と同じ（lib/analytics.ts）。押した場所（position）は "delivery"。
  * - お見積もり: /catering/apply（簡易フォーム）へ。開いたときに「相談を始めた」が送られる
  * - ご注文フォーム / DM: 別タブで開くので、送信を待たずにそのまま開かせる
  */

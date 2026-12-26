@@ -18,7 +18,7 @@ const NOTE = "text-[13px] leading-[2.1] tracking-[0.04em] wrap-anywhere break-ke
 /**
  * お弁当のケータリング・デリバリーのページ本体（朝の配色）。
  * 文言とお届けの実績は content/delivery.ts、価格・条件・ご注文の流れ・フォームの URL は
- * content/catering.ts から引く（/catering の LP と同じ内容になるように）。
+ * content/catering.ts から引く（広告の LP と同じ内容になるように）。
  */
 export function Delivery() {
   const { hero, records, about, scenes, area, order, flow, faq, nono, cta } = delivery;

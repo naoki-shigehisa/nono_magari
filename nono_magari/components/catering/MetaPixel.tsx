@@ -2,7 +2,7 @@ import Script from "next/script";
 import { META_PIXEL_ID } from "@/lib/analytics";
 
 /**
- * Meta ピクセルのタグ本体。弁当ケータリングの LP（/catering 以下と、/lp 以下の広告ごとの LP）の layout からだけ読み込む（広告の計測用）。
+ * Meta ピクセルのタグ本体。弁当ケータリングの LP（/lp 以下の広告ごとの LP と、そこから進む /catering 以下のフォーム）の layout からだけ読み込む（広告の計測用）。
  * ID が未設定のときは何も出力しない（lib/analytics.ts を参照）。
  * 読み込み時にページ表示（PageView）を自動で送る。
  * GA4 はサイト全体で計測するので、components/GoogleAnalytics.tsx を app/layout.tsx から読み込んでいる。
